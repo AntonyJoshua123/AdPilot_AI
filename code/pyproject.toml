@@ -6,8 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "adpilot"
 version = "0.1.0"
 description = "AdPilot campaign agent"
-requires-python = ">=3.11"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -21,13 +23,16 @@ api = [
     "fastapi",
     "uvicorn",
 ]
+video = [
+    "imageio-ffmpeg",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 src = ["src", "tests"]
 extend-exclude = [".venv", "evaluation"]
 
@@ -35,8 +40,9 @@ extend-exclude = [".venv", "evaluation"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
+plugins = ["pydantic.mypy"]
 mypy_path = "src"
 files = ["src"]
 

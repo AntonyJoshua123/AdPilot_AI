@@ -1,0 +1,14 @@
+Q8: YES, a report published exactly on the as_of date counts (inclusive cutoff, reported_on <= as_of); the gold reproduces 37/37 cases with reported_on <= as_of and 33/37 with reported_on < as_of.
+Q9: NO, none of the 37 sample case_ids appears among the 500 scored case_ids (overlap 0).
+
+EVIDENCE FOR Q8 (source: docs/inspection/gold_pooling.txt, written by --gold-pooling)
+- 'MATCH inclusive_as_of: 37/37': every gold metric is reproduced for these cases when reported_on <= as_of.
+- 'MATCH exclusive_as_of: 33/37': the same pooling with reported_on < as_of.
+- cases that match only under the inclusive cutoff (4): case_32, case_33, case_34, case_35
+- reason: in 4 of those 4 cases a secondary report is published exactly on the request's as_of date (case_32 as_of 2026-07-12; case_33 as_of 2026-11-18; case_34 as_of 2026-06-15; case_35 as_of 2026-04-15). The exclusive cutoff drops it, so the secondary value is null and its status is pending, while the gold says confirmed (6 gold entries in the exclusive detail).
+
+EVIDENCE FOR Q9 (source: docs/inspection/q9.txt, written by --q9)
+- marketing_requests.csv: 500 rows, 500 distinct case_ids, numeric range 36..643, contiguous: no (108 unused numbers in the range).
+- sample_marketing_requests.csv: 37 rows, 37 distinct case_ids, numeric range 1..637.
+- case_ids in both files: 0 (-).
+- case_scopes.sqlite: 537 distinct case_ids; 500 in the scored set, 37 in the sample set, 0 in both, 0 in neither.

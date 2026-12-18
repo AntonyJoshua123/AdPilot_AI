@@ -1,0 +1,179 @@
+Dataset media inventory (file names, sizes and MP4 headers only; nothing decoded)
+
+1. MEDIA FILES UNDER dataset/media/
+========================================================================
+files: 88   total size: 22.33 MiB (23412768 bytes)
+by extension (lower-cased):
+  .jpg: 60 files, 2.03 MiB (2127028 bytes), type=image
+  .mp4: 28 files, 20.30 MiB (21285740 bytes), type=video
+by type: image x60, video x28
+
+top-level brand folders: 39
+  amazon: 2 files, 0.73 MiB (763037 bytes); .mp4 x2
+  amul: 2 files, 0.10 MiB (103524 bytes); .jpg x2
+  anker-soundcore: 2 files, 0.15 MiB (154834 bytes); .jpg x2
+  apple: 2 files, 0.03 MiB (30455 bytes); .jpg x2
+  att: 2 files, 0.24 MiB (255730 bytes); .jpg x1, .mp4 x1
+  barnes-and-noble: 2 files, 1.41 MiB (1476438 bytes); .mp4 x2
+  best-buy: 1 files, 0.04 MiB (43953 bytes); .jpg x1
+  bose: 2 files, 0.52 MiB (550353 bytes); .jpg x1, .mp4 x1
+  cadbury: 3 files, 0.78 MiB (819048 bytes); .mp4 x3
+  chagee: 6 files, 0.21 MiB (214968 bytes); .jpg x6
+  cursor: 2 files, 1.12 MiB (1169705 bytes); .mp4 x2
+  dailyobjects: 9 files, 1.84 MiB (1924999 bytes); .jpg x8, .mp4 x1
+  draftkings: 2 files, 0.05 MiB (56821 bytes); .jpg x2
+  dunkin: 1 files, 0.18 MiB (183713 bytes); .jpg x1
+  flipkart: 2 files, 0.04 MiB (41608 bytes); .jpg x2
+  ford-pro-uk: 2 files, 0.08 MiB (79937 bytes); .jpg x2
+  github: 2 files, 0.55 MiB (576624 bytes); .mp4 x2
+  gong-cha-vietnam: 1 files, 0.15 MiB (159145 bytes); .jpg x1
+  google-pixel: 1 files, 0.02 MiB (21573 bytes); .jpg x1
+  hersheys: 2 files, 1.10 MiB (1156839 bytes); .mp4 x2
+  ikea: 4 files, 0.10 MiB (102290 bytes); .jpg x4
+  jbl: 2 files, 6.46 MiB (6770358 bytes); .mp4 x2
+  lindt: 1 files, 0.05 MiB (51600 bytes); .jpg x1
+  linkedin: 2 files, 0.06 MiB (62120 bytes); .jpg x2
+  lovable: 2 files, 1.68 MiB (1760509 bytes); .mp4 x2
+  meesho: 2 files, 0.04 MiB (44243 bytes); .jpg x2
+  new-balance: 1 files, 0.03 MiB (27962 bytes); .jpg x1
+  nike: 2 files, 0.04 MiB (37437 bytes); .jpg x2
+  nvidia: 2 files, 0.10 MiB (106090 bytes); .jpg x2
+  postman: 2 files, 0.08 MiB (83551 bytes); .jpg x2
+  puma: 2 files, 0.05 MiB (50100 bytes); .jpg x2
+  ramp: 2 files, 0.04 MiB (46039 bytes); .jpg x2
+  red-bull: 2 files, 1.12 MiB (1170361 bytes); .mp4 x2
+  renault: 2 files, 0.04 MiB (38497 bytes); .jpg x2
+  samsung: 2 files, 0.73 MiB (769127 bytes); .mp4 x2
+  square: 2 files, 0.06 MiB (59773 bytes); .jpg x2
+  starbucks: 2 files, 0.46 MiB (487281 bytes); .mp4 x2
+  stripe: 2 files, 1.81 MiB (1897850 bytes); .mp4 x2
+  target: 4 files, 0.06 MiB (64276 bytes); .jpg x4
+
+2. HOW ads.media_path MAPS TO FILES
+========================================================================
+ads: 221
+  with a non-empty media_path: 213
+  with an empty media_path: 8
+  exists, relative to dataset/: 213
+  exists, relative to dataset/media/ only: 0
+  exists only when upper/lower case is ignored: 0
+  missing: 0
+  (a value may hold several paths, one per line; an ad with several paths counts under its weakest path: missing, then case-only, then media-relative, then exact)
+ads whose media_path holds several paths (one per line): 6 (most paths in one ad: 8)
+individual paths (after splitting on lines):
+  exists, relative to dataset/: 240
+  exists, relative to dataset/media/ only: 0
+  exists only when upper/lower case is ignored: 0
+  missing: 0
+by ad_source (status x count):
+  campaign: empty x8
+  campaign: exists, relative to dataset/ x199
+  peer: exists, relative to dataset/ x14
+distinct paths: 88
+ads sharing at least one file with another ad: 191
+extensions used by individual paths: .jpg x148, .mp4 x92
+types used by individual paths: image x148, video x92
+path style of individual paths:
+  first path segment: media x240
+  contain a backslash: 0
+  absolute or drive-letter paths: 0
+  start with ./: 0
+  contain an upper-case letter: 0
+  contain a space: 0
+  contain non-ASCII characters: 0
+media files referenced by at least one ad: 88 of 88
+media files not referenced by any ad: 0
+  by type: (none)
+
+3. WHAT video_segment_metrics ROWS REFERENCE
+========================================================================
+video_segment_metrics has no file or ad column. Its only link is delivery_id, which names a delivery (delivery_report.delivery_id).
+Chain followed: video_segment_metrics.delivery_id -> delivery_report.ad_id -> ads.media_path -> file under dataset/.
+segment rows: 594
+distinct deliveries: 270
+  deliveries missing from delivery_report: 0
+distinct ads reached through those deliveries: 75
+  ads missing from the ads table: 0
+where each segment row ends (rows):
+  ends at an existing video file: 594
+distinct existing files reached: 28
+  by type: video x28
+  by extension: .mp4 x28
+ads with segment rows on more than one delivery: 75
+  of those, ads whose deliveries have different segment boundaries: 3 (ad_13, ad_21, ad_23)
+video files shared by more than one ad: 25
+
+segment time ranges (milliseconds from the start of the video):
+  earliest segment_start_ms: 0 ms
+  latest segment_end_ms: 35800 ms
+  segment length min / median / max: 550 ms / 2067 ms / 6867 ms
+  most common segment lengths: 1000 ms x22, 3300 ms x16, 3462 ms x16, 2680 ms x16, 1580 ms x16
+segments within one delivery (deliveries):
+  does not start at 0, tiles with no gaps or overlaps: 24
+  starts at 0, tiles with no gaps or overlaps: 246
+
+video durations read from the MP4 `mvhd` box (headers only):
+  videos checked: 28
+  duration determined: 28
+  duration not determined: 0
+  video duration minus latest segment end, min / median / max: 0 ms / 5839 ms / 44267 ms
+  videos where a segment ends after the video ends: 0
+  deliveries whose last segment ends after their video ends: 0
+
+per video (duration; latest segment end; deliveries and ads with segments):
+  media/amazon/grocery-feeding-a-household-1075967455322605.mp4: duration=15019 ms latest_end=10500 ms deliveries=10 ads=3
+  media/amazon/grocery-fiber-staples-1651592216504856.mp4: duration=15019 ms latest_end=10500 ms deliveries=10 ads=3
+  media/att/bring-your-phone-video-1001434886017838.mp4: duration=12005 ms latest_end=11600 ms deliveries=12 ads=4
+  media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4: duration=30016 ms latest_end=5120 ms deliveries=8 ads=2
+  media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4: duration=15019 ms latest_end=5105 ms deliveries=8 ads=2
+  media/bose/coastal-quietcomfort-headphones-4530401040552792.mp4: duration=13142 ms latest_end=5533 ms deliveries=8 ads=2
+  media/cadbury/secret-santa-jeff-15s-1869056634436699.mp4: duration=15019 ms latest_end=7860 ms deliveries=4 ads=1
+  media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4: duration=6059 ms latest_end=6059 ms deliveries=14 ads=3
+  media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4: duration=10006 ms latest_end=10005 ms deliveries=6 ads=1
+  media/cursor/demo-first-review-1533986461599660.mp4: duration=26368 ms latest_end=10260 ms deliveries=10 ads=3
+  media/cursor/review-agent-work-faster-1594766782215046.mp4: duration=27862 ms latest_end=7132 ms deliveries=10 ads=3
+  media/dailyobjects/stack-leatherette-camera-control-1737526587462512.mp4: duration=49634 ms latest_end=5367 ms deliveries=8 ads=2
+  media/github/automate-release-notes-1123269653856922.mp4: duration=11968 ms latest_end=11600 ms deliveries=12 ads=4
+  media/github/one-patch-every-repo-1029248403561261.mp4: duration=15019 ms latest_end=4160 ms deliveries=8 ads=2
+  media/hersheys/creme-bars-15s-1419606686685883.mp4: duration=15018 ms latest_end=6006 ms deliveries=10 ads=3
+  media/hersheys/creme-bars-6s-1071196952278470.mp4: duration=6058 ms latest_end=4213 ms deliveries=10 ads=3
+  media/jbl/soundgear-sisters-getaway-1148597707925628.mp4: duration=43072 ms latest_end=4367 ms deliveries=8 ads=2
+  media/jbl/soundgear-sisters-training-1022795287549995.mp4: duration=53939 ms latest_end=35800 ms deliveries=12 ads=4
+  media/lovable/tools-that-fit-15s-2671352843267916.mp4: duration=15019 ms latest_end=11500 ms deliveries=16 ads=5
+  media/lovable/tools-that-fit-35s-1553684446562893.mp4: duration=34634 ms latest_end=8667 ms deliveries=4 ads=1
+  media/red-bull/festive-plans-1-1141689365129194.mp4: duration=6016 ms latest_end=4260 ms deliveries=8 ads=2
+  media/red-bull/festive-plans-2-4732549503647523.mp4: duration=6016 ms latest_end=4260 ms deliveries=8 ads=2
+  media/samsung/fold8-keep-group-chats-1127073049896464.mp4: duration=15019 ms latest_end=4963 ms deliveries=8 ads=2
+  media/samsung/fold8-quick-share-2640137879781161.mp4: duration=15019 ms latest_end=12000 ms deliveries=12 ads=4
+  media/starbucks/payment-and-rewards-1154833236943632.mp4: duration=10006 ms latest_end=6400 ms deliveries=8 ads=2
+  media/starbucks/scheduled-pickup-1094349916323568.mp4: duration=10006 ms latest_end=10005 ms deliveries=18 ads=4
+  media/stripe/get-paid-without-code-956203527035969.mp4: duration=25920 ms latest_end=24500 ms deliveries=10 ads=3
+  media/stripe/share-a-payment-link-1683921193299585.mp4: duration=46315 ms latest_end=25800 ms deliveries=10 ads=3
+
+deliveries whose first segment does not start at 0 ms (possible clip offset):
+  deliveries: 24
+  first segment_start_ms values: 400 ms x2, 1700 ms x2, 2700 ms x2, 4900 ms x4, 6300 ms x2, 7200 ms x2, 7800 ms x2, 8700 ms x2, 20700 ms x2, 21000 ms x2, 31700 ms x2
+  ads that have both zero-start and non-zero-start deliveries: 0
+  by ad_source of the ad: campaign x24
+    delivery_2084 (ad_194, campaign, media/samsung/fold8-quick-share-2640137879781161.mp4): first start 7800 ms, last end 12000 ms, video duration 15019 ms
+    delivery_2269 (ad_194, campaign, media/samsung/fold8-quick-share-2640137879781161.mp4): first start 7800 ms, last end 12000 ms, video duration 15019 ms
+    delivery_2018 (ad_196, campaign, media/att/bring-your-phone-video-1001434886017838.mp4): first start 1700 ms, last end 5400 ms, video duration 12005 ms
+    delivery_2019 (ad_197, campaign, media/att/bring-your-phone-video-1001434886017838.mp4): first start 7200 ms, last end 11600 ms, video duration 12005 ms
+    delivery_2361 (ad_197, campaign, media/att/bring-your-phone-video-1001434886017838.mp4): first start 7200 ms, last end 11600 ms, video duration 12005 ms
+    delivery_2360 (ad_196, campaign, media/att/bring-your-phone-video-1001434886017838.mp4): first start 1700 ms, last end 5400 ms, video duration 12005 ms
+    delivery_2016 (ad_198, campaign, media/lovable/tools-that-fit-15s-2671352843267916.mp4): first start 6300 ms, last end 11500 ms, video duration 15019 ms
+    delivery_2091 (ad_198, campaign, media/lovable/tools-that-fit-15s-2671352843267916.mp4): first start 6300 ms, last end 11500 ms, video duration 15019 ms
+    delivery_1978 (ad_200, campaign, media/jbl/soundgear-sisters-training-1022795287549995.mp4): first start 400 ms, last end 4400 ms, video duration 53939 ms
+    delivery_1979 (ad_201, campaign, media/jbl/soundgear-sisters-training-1022795287549995.mp4): first start 31700 ms, last end 35800 ms, video duration 53939 ms
+    delivery_2073 (ad_201, campaign, media/jbl/soundgear-sisters-training-1022795287549995.mp4): first start 31700 ms, last end 35800 ms, video duration 53939 ms
+    delivery_2072 (ad_200, campaign, media/jbl/soundgear-sisters-training-1022795287549995.mp4): first start 400 ms, last end 4400 ms, video duration 53939 ms
+    delivery_2123 (ad_203, campaign, media/github/automate-release-notes-1123269653856922.mp4): first start 8700 ms, last end 11600 ms, video duration 11968 ms
+    delivery_2122 (ad_202, campaign, media/github/automate-release-notes-1123269653856922.mp4): first start 2700 ms, last end 6200 ms, video duration 11968 ms
+    delivery_2369 (ad_202, campaign, media/github/automate-release-notes-1123269653856922.mp4): first start 2700 ms, last end 6200 ms, video duration 11968 ms
+    delivery_2370 (ad_203, campaign, media/github/automate-release-notes-1123269653856922.mp4): first start 8700 ms, last end 11600 ms, video duration 11968 ms
+    delivery_2213 (ad_204, campaign, media/stripe/get-paid-without-code-956203527035969.mp4): first start 20700 ms, last end 24500 ms, video duration 25920 ms
+    delivery_2212 (ad_205, campaign, media/stripe/share-a-payment-link-1683921193299585.mp4): first start 21000 ms, last end 25800 ms, video duration 46315 ms
+    delivery_2310 (ad_204, campaign, media/stripe/get-paid-without-code-956203527035969.mp4): first start 20700 ms, last end 24500 ms, video duration 25920 ms
+    delivery_2309 (ad_205, campaign, media/stripe/share-a-payment-link-1683921193299585.mp4): first start 21000 ms, last end 25800 ms, video duration 46315 ms
+    ... 4 more
+  No segment extends past its video file.

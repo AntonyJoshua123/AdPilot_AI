@@ -1,0 +1,8 @@
+.venv
+.cache
+runs/
+node_modules
+dist
+.env
+log.txt
+*.zip

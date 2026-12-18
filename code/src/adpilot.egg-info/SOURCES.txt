@@ -1,0 +1,7 @@
+pyproject.toml
+src/adpilot/__init__.py
+src/adpilot.egg-info/PKG-INFO
+src/adpilot.egg-info/SOURCES.txt
+src/adpilot.egg-info/dependency_links.txt
+src/adpilot.egg-info/requires.txt
+src/adpilot.egg-info/top_level.txt

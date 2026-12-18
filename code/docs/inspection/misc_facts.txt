@@ -1,0 +1,218 @@
+Miscellaneous Dataset facts (read-only): language, versioning, peer markers
+
+1. LANGUAGE
+========================================================================
+-- (a) every column of every table whose name looks language-related
+language-like columns: case_scopes.language
+ads columns: ad_id, campaign_id, ad_copy, cta, media_path, ad_source, brand
+copy-language field in ads: NO (ads has no language, locale or translation column)
+
+-- (b) audience language: case_scopes.language (distinct values; eligible; case)
+scopes=1239 distinct language values=25 (NULL counted as a value)
+value | scopes | eligible=1 | eligible=0 | NULL-case (peer) scopes
+  en-US | 909 | 561 | 336 | 12
+  en-IN | 128 | 79 | 47 | 2
+  en-GB | 114 | 72 | 39 | 3
+  en | 33 | 1 | 6 | 26
+  en-CA | 17 | 5 | 12 | 0
+  es-US | 4 | 2 | 2 | 0
+  en-AU | 3 | 0 | 3 | 0
+  en-SG | 3 | 0 | 3 | 0
+  ja-JP | 3 | 0 | 3 | 0
+  mr-IN | 3 | 2 | 1 | 0
+  NULL | 2 | 2 | 0 | 0
+  cy-GB | 2 | 0 | 2 | 0
+  en-IE | 2 | 0 | 2 | 0
+  es-MX | 2 | 0 | 2 | 0
+  hi-IN | 2 | 0 | 2 | 0
+  te-IN | 2 | 2 | 0 | 0
+  vi | 2 | 0 | 0 | 2
+  de-DE | 1 | 0 | 1 | 0
+  en-ZA | 1 | 0 | 1 | 0
+  es-ES | 1 | 0 | 1 | 0
+  fr-FR | 1 | 0 | 1 | 0
+  ko-KR | 1 | 0 | 1 | 0
+  nl-NL | 1 | 0 | 1 | 0
+  pt-BR | 1 | 0 | 1 | 0
+  sv-SE | 1 | 0 | 1 | 0
+NULL language: 2 scopes (NULL-case 0, eligible=1 2)
+format: 22 of 24 distinct values are tags like `en-US` (language-REGION); 2 are bare codes (en, vi); none is a language name
+
+-- (c) country versus language (does the country imply a different language?)
+scopes whose language region differs from country: 42 of 1237 (13 distinct country/language pairs)
+  country=CA language=en-US: 8 scopes
+  country=MX language=en-US: 6 scopes
+  country=AU language=en-US: 4 scopes
+  country=BR language=en-US: 4 scopes
+  country=SG language=en-US: 4 scopes
+  country=KR language=en-US: 2 scopes
+  country=VN language=en-US: 2 scopes
+  country=JP language=en-US: 2 scopes
+  country=IE language=en-GB: 2 scopes
+  country=PL language=en-US: 2 scopes
+  country=FR language=en-GB: 2 scopes
+  country=AE language=en-IN: 2 scopes
+scopes with a non-English language: 27
+  country=BR language=pt-BR: 1
+  country=DE language=de-DE: 1
+  country=ES language=es-ES: 1
+  country=FR language=fr-FR: 1
+  country=GB language=cy-GB: 2
+  country=IN language=hi-IN: 2
+  country=IN language=mr-IN: 3
+  country=IN language=te-IN: 2
+  country=JP language=ja-JP: 3
+  country=KR language=ko-KR: 1
+  country=MX language=es-MX: 2
+  country=NL language=nl-NL: 1
+  country=SE language=sv-SE: 1
+  country=US language=es-US: 4
+  country=VN language=vi: 2
+
+-- (d) PROFILING SURVEY of ads.ad_copy (rough heuristic: script ranges and a few stop
+--     words; NOT rule logic and not exact)
+ads=221 with copy text=218 NULL or empty=3
+guessed copy language over ads with copy: {'en': 204, 'unknown': 8, 'vi': 1, 'script:DEVANAGARI': 1, 'script:TELUGU': 3, 'es': 1}
+ads with copy that is pure ASCII: 161 (73.9%)
+ads containing letters of a non-Latin script (ads per script): {'DEVANAGARI': 1, 'TELUGU': 3}
+ads containing any non-ASCII letter (accents or other scripts): 7
+ads by copy-versus-audience language (ads with copy): {'copy fits every comparable audience language': 163, 'copy English, some audience non-English': 46, 'not comparable (copy unknown or no audience language)': 8, 'copy non-English, some audience differs': 1}
+examples of copy/audience mismatch (data values):
+  ad_121: copy guess=en audience languages=['en', 'ja']
+  ad_141: copy guess=en audience languages=['en', 'ja']
+  ad_66: copy guess=en audience languages=['en', 'es']
+  ad_94: copy guess=en audience languages=['en', 'es', 'pt']
+  ad_118: copy guess=en audience languages=['en', 'ja']
+deliveries in non-English audiences, by guessed copy language: {'en': 73, 'unknown': 10, 'vi': 2, 'script:DEVANAGARI': 4, 'script:TELUGU': 2, 'es': 2}
+
+-- (e) language wording in questions, ab_tests and ad_limits.reason
+marketing_requests.csv: questions mentioning a language word: 6 of 500 {'language': 2, 'telugu': 2, 'translation': 2, 'english': 2, 'spanish': 6}
+    case_388: ... a useful next test inside the approved language. Credit one first app order once it is ...
+    case_455: ... a useful next test inside the approved language. Credit one first app order once it is ...
+    case_640: ...Flipkart wants to know whether the Telugu version earned better first-order resul...
+sample_marketing_requests.csv: questions mentioning a language word: 1 of 37 {'translate': 1}
+    case_18: ...eater London and West Midlands reports. Translate the two funded dealers' reviewed no-sho...
+ab_tests.changed_element: rows=210 distinct=126 rows with a language word=18 {'language': 14, 'english': 14, 'marathi': 6, 'telugu': 4, 'spanish': 4, 'languages': 4}
+    ... B contains the change. Primary ad copy language from English to Marathi....
+    ...ton reads “Learn more”. Primary ad copy language from English to Marathi....
+ab_tests.held_fixed: rows=210 distinct=118 rows with a language word=0 {}
+ab_tests.assignment_method: rows=210 distinct=195 rows with a language word=14 {'language': 10, 'marathi': 6, 'telugu': 4, 'spanish': 4}
+    ... near participating parlours. Preferred language: Marathi”. Amul ran this ad in Nashik o...
+    ... near participating parlours. Preferred language: Marathi”. The assigned treatment has m...
+ad_limits.reason: rows=792 distinct=263 rows with a language word=12 {'telugu': 6, 'english': 12, 'language': 6}
+    ...ntory requires the offer explanation in Telugu body copy. A shared image and English b...
+    ...ntory requires the offer explanation in Telugu body copy. A shared image and English b...
+ab_tests.changed_element rows mentioning an element word: {'caption': 142, 'copy': 110, 'CTA': 58, 'button': 102, 'media': 0, 'video': 2, 'offer': 6, 'audience': 0, 'thumbnail': 0}
+
+-- conclusion (language)
+audience language field: case_scopes.language (tag text; 2 NULL scopes)
+copy language field: none in any table
+deterministic check on both fields possible: NO. The audience side is a field; the copy side must be derived (from the text by an LLM or a script/stop-word heuristic like the survey above)
+
+2. SNAPSHOT VERSIONING
+========================================================================
+-- outcome_reports (key: delivery_id, event)
+groups=4402 rows=4571
+versions per group (version count: groups): {1: 4235, 2: 165, 3: 2}
+patterns (P=pending/NULL count, S=settled, in reported_on order): {'S': 4235, 'SS': 103, 'PS': 62, 'SSS': 2}
+groups whose settled value changes between settled versions: 105; largest change: 170
+groups with two versions on the same reported_on (ties): 0
+rows with settles_on=62; settles_on minus reported_on: 2..8 days, median 4
+pending rows without settles_on: 0
+pending row followed by a settled row: {'next settled version reported after settles_on': 40, 'next settled version reported exactly on settles_on': 22}
+
+-- secondary_reports (key: delivery_id, metric; values numerator, denominator)
+groups=2116 rows=2193
+versions per group (version count: groups): {1: 2040, 2: 75, 3: 1}
+patterns (P=pending/NULL count, S=settled, in reported_on order): {'S': 2035, 'PS': 69, 'SS': 5, 'P': 5, 'PP': 1, 'SPS': 1}
+groups whose settled value changes between settled versions: 5; largest change: 13
+groups with two versions on the same reported_on (ties): 0
+rows with settles_on=77; settles_on minus reported_on: 1..8 days, median 1
+pending rows without settles_on: 0
+pending row followed by a settled row: {'next settled version reported exactly on settles_on': 61, 'next settled version reported after settles_on': 9}
+
+-- ad_limits (key: scope_id, ad_id; values max_spend_usd, remaining_capacity)
+groups=424 rows=792
+versions per group (version count: groups): {1: 230, 2: 20, 3: 174}
+patterns (P=pending/NULL count, S=settled, in reported_on order): {'SSS': 174, 'S': 230, 'SS': 20}
+groups whose settled value changes between settled versions: 86; largest change: 160
+groups with two versions on the same reported_on (ties): 0
+
+-- ab_tests (key: comparison_id, arm_id, delivery_id)
+groups=210 rows=210
+versions per group (version count: groups): {1: 210}
+patterns (P=pending/NULL count, S=settled, in reported_on order): {'S': 210}
+groups whose settled value changes between settled versions: 0; largest change: 0
+groups with two versions on the same reported_on (ties): 0
+
+-- video_segment_metrics (key: delivery_id, segment)
+groups=594 rows=594
+versions per group (version count: groups): {1: 594}
+patterns (P=pending/NULL count, S=settled, in reported_on order): {'S': 594}
+groups whose settled value changes between settled versions: 0; largest change: 0
+groups with two versions on the same reported_on (ties): 0
+video_segment_metrics distinct reported_on per delivery (n: deliveries): [(1, 270)]
+
+report rows whose reported_on is before the delivery's delivery_date:
+  outcome_reports: 0 of 4571
+  secondary_reports: 0 of 2193
+  video_segment_metrics: 0 of 594
+  ab_tests: 0 of 210
+
+-- as_of selection over the request CSVs
+rule: for a given as_of take, per (delivery, event or metric), the version with the
+latest reported_on <= as_of; a NULL count (numerator) means pending; no such version
+means not yet reported. Applied per request to the deliveries of the request's case
+(delivery -> scope -> case).
+marketing_requests.csv: case deliveries=1584; delivery_date after as_of=0; delivered on or before as_of but no outcome report published by as_of=0
+marketing_requests.csv x outcome_reports: requests=500 groups seen=3260 settled=3228 pending=32 not yet reported=0 requests with a pending group=31 pending now but a later version exists=32 settled now but restated later=22
+marketing_requests.csv x secondary_reports: requests=500 groups seen=1562 settled=1550 pending=12 not yet reported=0 requests with a pending group=12 pending now but a later version exists=10 settled now but restated later=1
+sample_marketing_requests.csv: case deliveries=526; delivery_date after as_of=0; delivered on or before as_of but no outcome report published by as_of=0
+sample_marketing_requests.csv x outcome_reports: requests=37 groups seen=1052 settled=1052 pending=0 not yet reported=0 requests with a pending group=0 pending now but a later version exists=0 settled now but restated later=0
+sample_marketing_requests.csv x secondary_reports: requests=37 groups seen=526 settled=462 pending=64 not yet reported=0 requests with a pending group=31 pending now but a later version exists=60 settled now but restated later=0
+
+3. PEER AND ARCHIVE MARKERS
+========================================================================
+ads_peer: 14
+ads_campaign: 207
+scopes_null_case: 45
+scopes_null_case_eligible_not_null: 0
+scopes_null_case_max_spend_not_null: 0
+scopes_eligible_without_case: 0
+deliveries_peer_in_null_case_scope: 45
+deliveries_peer_in_case_scope: 0
+deliveries_campaign_in_null_case_scope: 0
+deliveries_campaign_in_case_scope: 2110
+marker summary: peer ads have ads.ad_source='peer'; the scope of a peer delivery has case_id NULL, eligible NULL, max_spend_usd NULL (enforced by a CHECK constraint)
+
+-- how peer ads link to client campaigns (ads.campaign_id)
+peer ads=14 brands differing from the campaign's own ads: 14
+client-ad deliveries in a case scope whose case belongs to another campaign: 0
+client ads delivered in scopes of more than one case: 138 of 207
+deliveries per NULL-case scope (deliveries: scopes): {1: 45}
+
+-- case_scopes columns for NULL-case scopes versus case scopes
+  country: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 4
+  region: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 17
+  audience: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 20
+  platform: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 2
+  channel: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 3
+  device: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 2
+  os: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 3
+  language: NULL in NULL-case scopes 0 of 45; NULL in case scopes 2 of 1194; distinct in NULL-case scopes 5
+  age_band: NULL in NULL-case scopes 0 of 45; NULL in case scopes 0 of 1194; distinct in NULL-case scopes 1
+  NULL-case scopes by platform: {'Facebook': 30, 'Instagram': 15}
+  NULL-case scopes by channel: {'facebook_feed': 30, 'instagram_feed': 13, 'instagram_reels': 2}
+  NULL-case scopes by country: {'GB': 9, 'IN': 6, 'US': 28, 'VN': 2}
+
+-- peer comparability: which fields exist
+peer deliveries=45; with a peer outcome event equal to a request success_event of the same campaign: 8; peer scope audience equal to a case audience of the same campaign: 27; with a secondary report on a request secondary_metric: 2; with any secondary report (window_days known): 28
+outcome_reports rows with measurement_definition: client-ad deliveries 432 of 4481; peer-ad deliveries 90 of 90
+secondary_reports window_days by ad_source (source, window_days, rows): [('campaign', 2, 3), ('campaign', 3, 1640), ('campaign', 4, 6), ('campaign', 5, 6), ('campaign', 6, 10), ('campaign', 7, 494), ('campaign', 8, 6), ('peer', 3, 20), ('peer', 7, 8)]
+goal/event: outcome_reports.event and stage (no goal column; the request's success_event names the goal). audience: case_scopes.audience (free text), country, region, platform. window: secondary_reports.window_days only; outcome windows appear only inside measurement_definition free text (or not at all).
+5 peer delivery examples (data values):
+  delivery_1977 ad=ad_95 campaign=campaign_20 scope=scope_1091 US/California Facebook date=2026-09-16 audience='Air Monarch IV shoppers checking size availability' events=['engagement_interaction', 'verified_in_store_footwear_sale'] windows=[] event matches a request goal=False audience equals a case audience=True
+  delivery_1984 ad=ad_91 campaign=campaign_19 scope=scope_1096 IN/Hyderabad Facebook date=2026-11-10 audience='First-time app shoppers browsing clothes with the ' events=['engagement_interaction', 'first_paid_delivered_eligible_app_order'] windows=[] event matches a request goal=True audience equals a case audience=True
+  delivery_2014 ad=ad_122 campaign=campaign_25 scope=scope_1117 US/California Facebook date=2026-07-07 audience='Earbud shoppers looking at how Soundgear Clips fit' events=['outbound_click', 'retained_aeroclip_order'] windows=[] event matches a request goal=False audience equals a case audience=True
+  delivery_2024 ad=ad_10 campaign=campaign_02 scope=scope_1124 US/Twin Cities Facebook date=2026-12-09 audience='Gift buyers checking local pickup dates for Apple ' events=['fulfilled_garmin_unit', 'outbound_click'] windows=[] event matches a request goal=False audience equals a case audience=True
+  delivery_2050 ad=ad_20 campaign=campaign_04 scope=scope_1143 GB/Greater London Facebook date=2026-12-02 audience='Christmas gift shoppers checking how to claim a ba' events=['fulfilled_paid_chocolate_gift_order', 'outbound_click'] windows=[] event matches a request goal=False audience equals a case audience=True

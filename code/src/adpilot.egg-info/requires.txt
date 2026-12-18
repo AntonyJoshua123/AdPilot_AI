@@ -1,0 +1,11 @@
+
+[api]
+fastapi
+uvicorn
+
+[dev]
+pytest
+hypothesis
+httpx
+ruff
+mypy

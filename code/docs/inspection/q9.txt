@@ -1,0 +1,58 @@
+Q9: do sample case_id values overlap the scored case_id values? (read-only)
+Answer: NO, none of the 37 sample case_ids appears among the 500 scored case_ids (overlap 0).
+
+1. OVERLAP OF case_id SETS (sample versus scored)
+========================================================================
+scored file: rows=500 distinct case_ids=500
+sample file: rows=37 distinct case_ids=37
+case_ids in both files (overlap): 0
+overlapping case_ids: -
+sample-only case_ids: 37
+scored-only case_ids: 500
+
+2. NUMERIC RANGE AND CONTIGUITY (number = trailing digits of the case_id)
+========================================================================
+scored: 500 case_ids, numeric range 36..643, case_ids without a numeric part: 0
+  numbers inside the range that no scored case_id uses: 108; contiguous: no
+sample: 37 case_ids, numeric range 1..637, case_ids without a numeric part: 0
+  numbers inside the range that no sample case_id uses: 600; contiguous: no
+sample case_ids inside the scored numeric range 36..643: 2
+  listed: case_636, case_637
+  of those, also scored: 0
+  of those, in a gap of the scored range (not scored): 2
+sample case_ids below the scored range: 35 (case_01, case_02, case_03, case_04, case_05, case_06, case_07, case_08, case_09, case_10, case_11, case_12, case_13, case_14, case_15, case_16, case_17, case_18, case_19, case_20 ... and 15 more)
+sample case_ids above the scored range: 0 (-)
+scored case_ids whose numeric part equals the numeric part of a sample case_id: 0 (-)
+
+3. case_scopes.case_id (read-only sqlite)
+========================================================================
+case_scopes rows with a case_id: 1194; rows with NULL case_id: 45
+distinct case_ids in case_scopes: 537
+  in the scored set: 500
+  in the sample set: 37
+  in both sets: 0
+  in neither set: 0 (numeric range -; first 20: -)
+  of those in neither set, numbered inside a gap of the scored range: 0
+scored case_ids with no case_scopes row: 0
+sample case_ids with no case_scopes row: 0
+
+4. CAMPAIGNS AND BRIEF FILES
+========================================================================
+distinct campaign_ids: scored 30, sample 30
+  in both files: 30
+  only in the scored file: 0 (-)
+  only in the sample file: 0 (-)
+brief files (*.md): 30; naming a campaign id: 30
+  brief files without a campaign id: 0 (-)
+  brief files used by scored requests: 30
+  brief files used by sample requests: 30
+  brief files used by both: 30
+  brief files used by sample only: 0; by scored only: 0
+scored campaign_ids with no brief: 0
+sample campaign_ids with no brief: 0
+
+5. REQUEST TEXT DUPLICATES AND THE GOLD FILE
+========================================================================
+sample questions identical (whitespace normalised) to a scored question: 0 of 37 (-)
+sample rows identical to a scored row in every column except case_id: 0 of 37 (-)
+gold file sample_output.csv: 37 distinct case_ids; in the sample set: 37; in the scored set: 0; in neither: 0

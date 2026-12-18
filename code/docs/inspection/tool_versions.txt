@@ -1,0 +1,7 @@
+Tool versions
+python: 3.13.3 (executable=C:\Users\homeo\OneDrive\Desktop\AdPilot\hackerrank-orchestrate-december26\code\.venv\Scripts\python.exe)
+node: v22.14.0 (LTS release)
+npm: 10.9.2
+MISSING: ffmpeg (neither ffmpeg on PATH nor pip package imageio-ffmpeg)
+
+Missing tools: ffmpeg

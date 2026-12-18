@@ -1,0 +1,308 @@
+Dataset ID formats, primary keys and date ranges (sqlite opened read-only)
+sqlite tables:
+  ab_tests: rows=210 declared PRIMARY KEY: comparison_id, arm_id, delivery_id
+  ad_limits: rows=792 declared PRIMARY KEY: limit_id
+  ads: rows=221 declared PRIMARY KEY: ad_id
+  case_scopes: rows=1239 declared PRIMARY KEY: scope_id
+  delivery_report: rows=2155 declared PRIMARY KEY: delivery_id
+  outcome_reports: rows=4571 declared PRIMARY KEY: report_id
+  secondary_reports: rows=2193 declared PRIMARY KEY: report_id
+  video_segment_metrics: rows=594 declared PRIMARY KEY: segment_report_id
+  marketing_requests.csv: rows=500
+  sample_marketing_requests.csv: rows=37
+
+1. DATE RANGES
+========================================================================
+
+-- publication and delivery dates in sqlite
+ab_tests.reported_on: rows=210 null=0 earliest=2025-07-28 latest=2026-12-17 shapes=[NNNN-NN-NN x210]
+ad_limits.effective_on: rows=792 null=0 earliest=2026-01-08 latest=2026-12-21 shapes=[NNNN-NN-NN x792]
+ad_limits.reported_on: rows=792 null=0 earliest=2026-01-08 latest=2026-12-17 shapes=[NNNN-NN-NN x792]
+delivery_report.delivery_date: rows=2155 null=0 earliest=2025-02-18 latest=2026-12-09 shapes=[NNNN-NN-NN x2155]
+outcome_reports.reported_on: rows=4571 null=0 earliest=2025-02-19 latest=2026-12-22 shapes=[NNNN-NN-NN x4571]
+outcome_reports.settles_on: rows=4571 null=4509 earliest=2026-01-12 latest=2026-12-20 shapes=[NNNN-NN-NN x62]
+secondary_reports.reported_on: rows=2193 null=0 earliest=2025-02-21 latest=2026-12-25 shapes=[NNNN-NN-NN x2193]
+secondary_reports.settles_on: rows=2193 null=2116 earliest=2026-01-18 latest=2026-12-23 shapes=[NNNN-NN-NN x77]
+video_segment_metrics.reported_on: rows=594 null=0 earliest=2026-02-05 latest=2026-12-12 shapes=[NNNN-NN-NN x594]
+
+-- as_of and decision_deadline in the request CSV files
+marketing_requests.csv.as_of: rows=500 null=0 earliest=2026-01-13 latest=2026-12-20 shapes=[NNNN-NN-NN x500]
+marketing_requests.csv.decision_deadline: rows=500 null=0 earliest=2026-01-17 latest=2026-12-23 shapes=[NNNN-NN-NN x500]
+sample_marketing_requests.csv.as_of: rows=37 null=0 earliest=2026-01-17 latest=2026-12-17 shapes=[NNNN-NN-NN x37]
+sample_marketing_requests.csv.decision_deadline: rows=37 null=0 earliest=2026-01-20 latest=2026-12-19 shapes=[NNNN-NN-NN x37]
+
+2. ID COLUMNS: FORMATS AND PRIMARY KEYS
+========================================================================
+An ID column is any column named `id` or ending in `_id`.
+Two facts are reported separately: (a) declared PRIMARY KEY in the table schema, (b) unique non-null values in every row.
+real primary key = (a) single-column PRIMARY KEY, or (b). CSV files declare no key, so only (b) applies to them.
+
+ab_tests.comparison_id
+  rows=210 non-null=210 null=0 distinct=98
+  declared PRIMARY KEY: part of composite PRIMARY KEY (comparison_id, arm_id, delivery_id)
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    ab-test_N x210 (digit width 2-3, number 1..643, e.g. ab-test_01)
+
+ab_tests.arm_id
+  rows=210 non-null=210 null=0 distinct=2
+  declared PRIMARY KEY: part of composite PRIMARY KEY (comparison_id, arm_id, delivery_id)
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    arm_N x210 (digit width 2, number 1..2, e.g. arm_01)
+
+ab_tests.delivery_id
+  rows=210 non-null=210 null=0 distinct=210
+  declared PRIMARY KEY: part of composite PRIMARY KEY (comparison_id, arm_id, delivery_id)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    delivery_N x210 (digit width 2-4, number 1..2486, e.g. delivery_01)
+
+ad_limits.limit_id
+  rows=792 non-null=792 null=0 distinct=792
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    ad-limit_N x792 (digit width 2-3, number 1..946, e.g. ad-limit_01)
+
+ad_limits.scope_id
+  rows=792 non-null=792 null=0 distinct=324
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    scope_N x792 (digit width 2-4, number 63..1452, e.g. scope_110)
+
+ad_limits.ad_id
+  rows=792 non-null=792 null=0 distinct=94
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    ad_N x792 (digit width 2-3, number 1..221, e.g. ad_12)
+
+ads.ad_id
+  rows=221 non-null=221 null=0 distinct=221
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    ad_N x221 (digit width 2-3, number 1..221, e.g. ad_01)
+
+ads.campaign_id
+  rows=221 non-null=221 null=0 distinct=30
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    campaign_N x221 (digit width 2, number 1..30, e.g. campaign_01)
+
+case_scopes.scope_id
+  rows=1239 non-null=1239 null=0 distinct=1239
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    scope_N x1239 (digit width 2-4, number 1..1465, e.g. scope_01)
+
+case_scopes.case_id
+  rows=1239 non-null=1194 null=45 distinct=537
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    case_N x1194 (digit width 2-3, number 1..643, e.g. case_10)
+
+delivery_report.delivery_id
+  rows=2155 non-null=2155 null=0 distinct=2155
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    delivery_N x2155 (digit width 2-4, number 1..2487, e.g. delivery_01)
+
+delivery_report.scope_id
+  rows=2155 non-null=2155 null=0 distinct=1236
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    scope_N x2155 (digit width 2-4, number 1..1465, e.g. scope_110)
+
+delivery_report.ad_id
+  rows=2155 non-null=2155 null=0 distinct=221
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    ad_N x2155 (digit width 2-3, number 1..221, e.g. ad_13)
+
+outcome_reports.report_id
+  rows=4571 non-null=4571 null=0 distinct=4571
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    outcome-report_N x4571 (digit width 2-4, number 1..5277, e.g. outcome-report_01)
+
+outcome_reports.delivery_id
+  rows=4571 non-null=4571 null=0 distinct=2155
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    delivery_N x4571 (digit width 2-4, number 1..2487, e.g. delivery_01)
+
+secondary_reports.report_id
+  rows=2193 non-null=2193 null=0 distinct=2193
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    secondary-report_N x2193 (digit width 2-4, number 1..2525, e.g. secondary-report_01)
+
+secondary_reports.delivery_id
+  rows=2193 non-null=2193 null=0 distinct=2096
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    delivery_N x2193 (digit width 2-4, number 1..2487, e.g. delivery_01)
+
+video_segment_metrics.segment_report_id
+  rows=594 non-null=594 null=0 distinct=594
+  declared PRIMARY KEY: yes (single-column PRIMARY KEY)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    video-segment_N x594 (digit width 2-3, number 1..626, e.g. video-segment_01)
+
+video_segment_metrics.delivery_id
+  rows=594 non-null=594 null=0 distinct=270
+  declared PRIMARY KEY: no
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    delivery_N x594 (digit width 2-4, number 3..2370, e.g. delivery_03)
+
+marketing_requests.csv.case_id
+  rows=500 non-null=500 null=0 distinct=500
+  declared PRIMARY KEY: n/a (CSV has no schema)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    case_N x500 (digit width 2-3, number 36..643, e.g. case_36)
+
+marketing_requests.csv.campaign_id
+  rows=500 non-null=500 null=0 distinct=30
+  declared PRIMARY KEY: n/a (CSV has no schema)
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    campaign_N x500 (digit width 2, number 1..30, e.g. campaign_02)
+
+sample_marketing_requests.csv.case_id
+  rows=37 non-null=37 null=0 distinct=37
+  declared PRIMARY KEY: n/a (CSV has no schema)
+  unique and non-null in every row: yes
+  real primary key by itself: yes
+  formats seen:
+    case_N x37 (digit width 2-3, number 1..637, e.g. case_01)
+
+sample_marketing_requests.csv.campaign_id
+  rows=37 non-null=37 null=0 distinct=30
+  declared PRIMARY KEY: n/a (CSV has no schema)
+  unique and non-null in every row: no
+  real primary key by itself: no
+  formats seen:
+    campaign_N x37 (digit width 2, number 1..30, e.g. campaign_03)
+
+Declared composite keys (distinct key tuples versus rows):
+  ab_tests: PRIMARY KEY (comparison_id, arm_id, delivery_id) distinct tuples=210 rows=210
+
+3. ID FORMATS ACROSS THE WHOLE DATASET
+========================================================================
+occurrences counts every cell in every ID column (foreign-key columns repeat IDs); distinct IDs counts each ID once.
+
+delivery_N: occurrences=9723 distinct IDs=2155 columns: ab_tests.delivery_id, delivery_report.delivery_id, outcome_reports.delivery_id, secondary_reports.delivery_id, video_segment_metrics.delivery_id
+outcome-report_N: occurrences=4571 distinct IDs=4571 columns: outcome_reports.report_id
+scope_N: occurrences=4186 distinct IDs=1239 columns: ad_limits.scope_id, case_scopes.scope_id, delivery_report.scope_id
+ad_N: occurrences=3168 distinct IDs=221 columns: ad_limits.ad_id, ads.ad_id, delivery_report.ad_id
+secondary-report_N: occurrences=2193 distinct IDs=2193 columns: secondary_reports.report_id
+case_N: occurrences=1731 distinct IDs=537 columns: case_scopes.case_id, marketing_requests.csv.case_id, sample_marketing_requests.csv.case_id
+ad-limit_N: occurrences=792 distinct IDs=792 columns: ad_limits.limit_id
+campaign_N: occurrences=758 distinct IDs=30 columns: ads.campaign_id, marketing_requests.csv.campaign_id, sample_marketing_requests.csv.campaign_id
+video-segment_N: occurrences=594 distinct IDs=594 columns: video_segment_metrics.segment_report_id
+ab-test_N: occurrences=210 distinct IDs=98 columns: ab_tests.comparison_id
+arm_N: occurrences=210 distinct IDs=2 columns: ab_tests.arm_id
+
+Cross-check against the formats named in requirement 1.9:
+  case_N: seen, 537 distinct IDs, derived format(s): case_N
+  scope_N: seen, 1239 distinct IDs, derived format(s): scope_N
+  delivery_N: seen, 2155 distinct IDs, derived format(s): delivery_N
+  outcome-report_N: seen, 4571 distinct IDs, derived format(s): outcome-report_N
+  secondary-report_N: seen, 2193 distinct IDs, derived format(s): secondary-report_N
+  ad-limit_N: seen, 792 distinct IDs, derived format(s): ad-limit_N
+  ab-test_N: seen, 98 distinct IDs, derived format(s): ab-test_N
+  video-segment_N: seen, 594 distinct IDs, derived format(s): video-segment_N
+  ad_N: seen, 221 distinct IDs, derived format(s): ad_N
+  other `<prefix>_N` formats seen: arm, campaign
+  IDs not of the form `<prefix>_N`: 0
+
+4. GOLD FILE IDS VERSUS PRIMARY-KEY VALUES
+========================================================================
+sample_output.csv: rows=37 rows with unreadable evidence_refs_json=0 citations=752 distinct IDs=751
+Each cited ID is looked up among the values of the column that is the real primary key for its prefix. Counts are distinct IDs.
+
+prefix ab-test_N: citations=2 distinct IDs=2
+  maps to ab_tests.comparison_id (member of a declared composite PRIMARY KEY (distinct values only))
+    found=2 not found=0
+
+prefix ad_N: citations=15 distinct IDs=14
+  maps to ads.ad_id (declared PRIMARY KEY)
+    found=14 not found=0
+  also appears as non-key reference in: ad_limits.ad_id, delivery_report.ad_id
+
+prefix ad-limit_N: citations=10 distinct IDs=10
+  maps to ad_limits.limit_id (declared PRIMARY KEY)
+    found=10 not found=0
+
+prefix case_N: citations=37 distinct IDs=37
+  maps to marketing_requests.csv.case_id (listed in CSV, unique non-null)
+    found=0 not found=37
+    not found (up to 10): case_01, case_02, case_03, case_04, case_05, case_06, case_07, case_08, case_09, case_10
+    ... and 27 more
+  maps to sample_marketing_requests.csv.case_id (listed in CSV, unique non-null)
+    found=37 not found=0
+  NOTE: not a primary key in any sqlite table; records come from CSV
+  also appears as non-key reference in: case_scopes.case_id
+
+prefix delivery_N: citations=78 distinct IDs=78
+  maps to ab_tests.delivery_id (unique non-null (not declared))
+    found=2 not found=76
+    not found (up to 10): delivery_04, delivery_06, delivery_102, delivery_110, delivery_118, delivery_138, delivery_146, delivery_154, delivery_16, delivery_162
+    ... and 66 more
+  maps to delivery_report.delivery_id (declared PRIMARY KEY)
+    found=78 not found=0
+  also appears as non-key reference in: outcome_reports.delivery_id, secondary_reports.delivery_id, video_segment_metrics.delivery_id
+
+prefix outcome-report_N: citations=269 distinct IDs=269
+  maps to outcome_reports.report_id (declared PRIMARY KEY)
+    found=269 not found=0
+
+prefix scope_N: citations=67 distinct IDs=67
+  maps to case_scopes.scope_id (declared PRIMARY KEY)
+    found=67 not found=0
+  also appears as non-key reference in: ad_limits.scope_id, delivery_report.scope_id
+
+prefix secondary-report_N: citations=270 distinct IDs=270
+  maps to secondary_reports.report_id (declared PRIMARY KEY)
+    found=270 not found=0
+
+prefix video-segment_N: citations=4 distinct IDs=4
+  maps to video_segment_metrics.segment_report_id (declared PRIMARY KEY)
+    found=4 not found=0

@@ -1,0 +1,303 @@
+== Q10 ==
+Q10: does request budget minus rollout decide whether a test is affordable?
+
+1. Sample requests that give test prices (found by scanning the questions): case_636, case_637
+case_636: request budget 150, per-arm price 25, fee -, arms in gold 2
+  rollout allocations ['90'] sum 90; gold unallocated_budget_usd 60
+  budget - rollout = 60; gold available_for_test_usd 60
+  test cost = 2 x 25 + 0 = 50; gold estimated_cost_usd 50
+  shortfall 0, room 10; gold fits_budget True
+  gold comparison keys: ['arms', 'available_for_test_usd', 'comparison_id', 'decision_rule', 'estimated_cost_usd', 'fits_budget', 'held_fixed', 'status', 'varied']
+  gold rationale: Keep ad_139. It passes the 6% verification failure limit, while cheaper ad_142 fails at 8.33%. The signed rollout cap leaves enough for two $25 test arms and $10 to spare.
+  check yes: available_for_test_usd == budget - sum(allocations)
+  check yes: available_for_test_usd == unallocated_budget_usd
+  check yes: estimated_cost_usd == arms * per-arm price + fee
+  check yes: fits_budget == (cost <= available)
+  gold unallocated_budget_usd ignores the test cost: yes
+case_637: request budget 150, per-arm price 25, fee -, arms in gold 2
+  rollout allocations ['120'] sum 120; gold unallocated_budget_usd 30
+  budget - rollout = 30; gold available_for_test_usd 30
+  test cost = 2 x 25 + 0 = 50; gold estimated_cost_usd 50
+  shortfall 20, room 0; gold fits_budget False
+  gold comparison keys: ['arms', 'available_for_test_usd', 'comparison_id', 'decision_rule', 'estimated_cost_usd', 'fits_budget', 'held_fixed', 'status', 'varied']
+  gold rationale: Keep ad_139. Cheaper ad_142 misses the 6% verification failure limit at 8.33%. Defer the test because its two arms cost $20 more than the balance after rollout.
+  check yes: available_for_test_usd == budget - sum(allocations)
+  check yes: available_for_test_usd == unallocated_budget_usd
+  check yes: estimated_cost_usd == arms * per-arm price + fee
+  check yes: fits_budget == (cost <= available)
+  gold unallocated_budget_usd ignores the test cost: yes
+gold rows where unallocated_budget_usd == budget - sum(allocations): 37 of 37
+
+2. Proposed tests in all gold comparisons_json cells:
+proposed comparisons in all gold rows: 7
+carrying cost or feasibility fields (2):
+  case_636: fields ['estimated_cost_usd', 'available_for_test_usd', 'fits_budget']; other keys -; price in question: yes; as_of 2026-11-22 deadline 2026-11-25
+  case_637: fields ['estimated_cost_usd', 'available_for_test_usd', 'fits_budget']; other keys -; price in question: yes; as_of 2026-11-22 deadline 2026-11-25
+carrying none of them (5):
+  case_01: fields -; other keys -; price in question: no; as_of 2026-06-05 deadline 2026-06-07
+  case_30: fields -; other keys -; price in question: no; as_of 2026-10-21 deadline 2026-10-24
+  case_32: fields -; other keys -; price in question: no; as_of 2026-07-12 deadline 2026-07-14
+  case_33: fields -; other keys -; price in question: no; as_of 2026-11-18 deadline 2026-11-21
+  case_34: fields -; other keys -; price in question: no; as_of 2026-06-15 deadline 2026-06-17
+all keys seen on proposed entries: ['arms', 'available_for_test_usd', 'comparison_id', 'decision_rule', 'estimated_cost_usd', 'fits_budget', 'held_fixed', 'status', 'varied']
+comparison entries (any status) with a fits_deadline field: 0
+
+3. Brief Testing allowance versus the gold test numbers:
+case_636 (campaign_30) brief github.md: Testing allowance Up to USD 260 of the total.; Total budget USD 530.; request budget 150
+  gold numbers {available_for_test_usd=60, estimated_cost_usd=50, unallocated_budget_usd=60}; equal to the allowance: none; every gold test number below the allowance (so min(allowance, budget - rollout) gives the same answer): yes
+case_637 (campaign_30) brief github.md: Testing allowance Up to USD 260 of the total.; Total budget USD 530.; request budget 150
+  gold numbers {available_for_test_usd=30, estimated_cost_usd=50, unallocated_budget_usd=30}; equal to the allowance: none; every gold test number below the allowance (so min(allowance, budget - rollout) gives the same answer): yes
+
+4. Timing:
+question deadlines of the sample requests with prices:
+  case_636: as_of 2026-11-22, decision_deadline 2026-11-25; question names a day count or date: no
+  case_637: as_of 2026-11-22, decision_deadline 2026-11-25; question names a day count or date: no
+scored requests with a month-and-day result deadline in the question:
+  case_50: as_of 2026-01-27, decision_deadline 2026-01-30, wording 'by January 31' -> 2026-01-31; 4 day(s) after as_of, 1 day(s) after decision_deadline
+  case_88: as_of 2026-01-27, decision_deadline 2026-01-30, wording 'January 31 result deadline' -> 2026-01-31; 4 day(s) after as_of, 1 day(s) after decision_deadline
+  case_138: as_of 2026-12-09, decision_deadline 2026-12-11, wording 'by December 13' -> 2026-12-13; 4 day(s) after as_of, 2 day(s) after decision_deadline
+  case_433: as_of 2026-02-22, decision_deadline 2026-02-25, wording 'by February 25' -> 2026-02-25; 3 day(s) after as_of, 0 day(s) after decision_deadline
+day counts stored in the data:
+  ab_tests: reported_on minus the arm's delivery_date (days): rows 210, min 8, median 12, max 242, distribution {8: 2, 9: 86, 10: 10, 11: 2, 12: 12, 13: 10, 14: 3, 16: 4, 17: 4, 18: 3, 19: 11, 20: 7, 21: 6, 22: 4, 26: 4, 60: 4, 62: 3, 64: 3, 85: 4, 90: 4, 95: 3, 97: 3, 121: 4, 183: 3, 193: 3, 230: 4, 242: 4}
+  outcome_reports: settles_on minus reported_on (days, where settles_on is set): rows 62, min 2, median 4, max 8, distribution {2: 30, 4: 2, 6: 6, 7: 17, 8: 7}
+  secondary_reports: settles_on minus reported_on (days, where settles_on is set): rows 77, min 1, median 1, max 8, distribution {1: 59, 3: 3, 4: 2, 5: 6, 6: 4, 7: 1, 8: 2}
+  secondary_reports.window_days: rows 2193, min 2, median 3, max 8, distribution {2: 3, 3: 1660, 4: 6, 5: 6, 6: 10, 7: 502, 8: 6}
+ad_limits.reason (signed placement clearance text) as a source of test terms:
+  ad_limits.reason rows: 792
+    mentions per-arm media floor or price: 4
+    mentions one-time setup: 0
+    mentions test slot date: 4
+    mentions per-arm or per-day volume: 10
+    mentions delivery or review days: 6
+    reasons with a per-arm price: 4, distinct wordings with numbers and dates masked: 2; top 4:
+      x2: Signed placement clearance for the current rollout. The separate New York test slot is DATE. The agreed media floor is N for each arm and the experiment readout setup is N once. Each arm must book N distinct eligible recipients, with N available per arm in tot
+      x2: Signed placement clearance for the current rollout. London talent clearance for the new overlay begins N-N-N. The existing booth cut remains approved for rollout. Media is N per arm with no setup charge. The slot takes N unique eligible people per arm, with N 
+brief 'Decision deadline' wording (distinct lines):
+  2 briefs: Within 72 hours of the reporting cutoff.
+  1 briefs: Within four days of the reporting cutoff and after orders from the comparison window settle.
+  1 briefs: Within two days of the reporting cutoff and before the next weekend promotion.
+  1 briefs: Within four days of the reporting cutoff and before the modeled trade-in values change.
+  1 briefs: Within four days of the reporting cutoff.
+  1 briefs: Within three days of the reporting cutoff and before the last eligible gift-delivery date.
+  1 briefs: Within three days of the reporting cutoff and before the next stock allocation.
+  1 briefs: Within 48 hours of the reporting cutoff and before the promotion closes on 20 December 2026.
+  1 briefs: Within two days of the reporting cutoff and before the next pickup promotion begins.
+  1 briefs: Within three days of the reporting cutoff and after the verification window.
+  1 briefs: Within 48 hours of the reporting cutoff and before the next stock refresh.
+  1 briefs: Within two days of the reporting cutoff and before the designated game window.
+  1 briefs: Within three days of the reporting cutoff and after the scheduled posts have had time to settle.
+  1 briefs: Within three days of the reporting cutoff and before the app offer changes.
+  1 briefs: Within three days of the reporting cutoff and after workflow verification closes.
+  1 briefs: Within four days of the reporting cutoff and before the next retailer promotion.
+  1 briefs: Within three days of the reporting cutoff and before the featured stock refresh.
+  1 briefs: Within three days of the reporting cutoff and after publishing outcomes settle.
+  1 briefs: Within three days of the reporting cutoff and after project checks settle.
+  1 briefs: Within three days of the reporting cutoff, using settled returns from the comparison cohort.
+  1 briefs: Within three days of the reporting cutoff.
+  1 briefs: Within four days of the reporting cutoff and before the featured drop expires.
+  1 briefs: Within four days of the reporting cutoff, once attendance records have settled.
+  1 briefs: Within three days of the reporting cutoff and before the holiday fulfillment window closes.
+  1 briefs: Within four days of the reporting cutoff and before the next dealer appointment release.
+  1 briefs: Within three days of the reporting cutoff and before the promotion changes.
+  1 briefs: Within 48 hours of the reporting cutoff.
+  1 briefs: Within three days of the reporting cutoff, using settled test-mode events.
+  1 briefs: Within 72 hours of the reporting cutoff or earlier if the next holiday fulfillment window closes first.
+
+5. Scored requests, test-price wording (re profiling only):
+scored requests with test wording: 183 of 500
+  per-arm price in text: 14
+  one-time or setup fee in text: 6
+  minimum per arm wording: 14
+  result deadline as a month and day: 4
+  review date wording: 14
+  signed quote, note or inventory named (price not in the text): 5
+  balance after the rollout wording: 17
+  requests with a per-arm price AND a one-time fee: 6; price only: 8
+example snippets (5, different cases, as data):
+  [per-arm price in text] case_91: "... rollout allocations. A useful comparison requires at least $24 of media per arm. Specify the comparison, what would justify switc..."
+  [one-time or setup fee in text] case_121: "...ul comparison requires at least $27 of media per arm plus a one-time $6 setup fee. Specify the comparison, what would justify swit..."
+  [minimum per arm wording] case_113: "...ter those rollout allocations. A useful comparison requires at least $24 of media per arm. Specify the comparison, what would just..."
+  [result deadline as a month and day] case_50: "...e to price the test and decide whether both arms can report by January 31. Count each eligible anchoring-kit request once after fu..."
+  [review date wording] case_122: "...ld justify switching, and whether the budget and any stated review date support it. Count a paid order for a featured tiramisu dri..."
+facts to extract from the question text: per-arm media price, one-time/setup fee, minimum per arm, result deadline as month and day (and the ISO date and the arm count come from elsewhere). Where only a signed quote, note or inventory is named, the price is not in the question text; ad_limits.reason (section 4) holds per-arm floors, setup, volumes and day rules.
+
+6. Conclusion: YES: in every gold case that gives test prices, available_for_test_usd equals request budget minus the sum of the rollout allocations (and unallocated_budget_usd, which ignores the test cost) and fits_budget follows cost <= available (case_636: 60 available against a test cost of 50; case_637: 30 available against a test cost of 50).
+
+== CAPS ==
+CAPS: how scope caps and ad caps combine (checked against the gold allocations)
+
+1. Allocation table (date rule: both dates on/before as_of, latest effective):
+   case | as_of | pos | ad | scope | gold | scope_cap | scope_left | ad_limit | limit_rc | budget_left | greedy | binding
+   case_01 | 2026-06-05 | 0 | ad_12 | scope_110 | 55 | 70 | 70 | 55 | 12 | 180 | 55 | ad limit
+   case_01 | 2026-06-05 | 1 | ad_13 | scope_29 | 110 | 110 | 110 | - | - | 125 | 110 | scope cap
+   case_02 | 2026-01-17 | 0 | ad_05 | scope_54 | 77 | 77 | 77 | - | - | 171 | 77 | scope cap
+   case_02 | 2026-01-17 | 1 | ad_04 | scope_40 | 77 | 77 | 77 | - | - | 94 | 77 | scope cap
+   case_03 | 2026-12-11 | 0 | ad_06 | scope_76 | 73 | 73 | 73 | - | - | 185 | 73 | scope cap
+   case_04 | 2026-05-26 | 0 | ad_16 | scope_69 | 81 | 81 | 81 | - | - | 165 | 81 | scope cap
+   case_05 | 2026-12-07 | 0 | ad_21 | scope_117 | 87 | 87 | 87 | - | - | 182 | 87 | scope cap
+   case_05 | 2026-12-07 | 1 | ad_23 | scope_88 | 74 | 74 | 74 | - | - | 95 | 74 | scope cap
+   case_06 | 2026-02-04 | 0 | ad_27 | scope_02 | 74 | 74 | 74 | - | - | 160 | 74 | scope cap
+   case_06 | 2026-02-04 | 1 | ad_27 | scope_104 | 86 | 95 | 95 | - | - | 86 | 86 | budget remainder
+   case_07 | 2026-03-10 | 0 | ad_31 | scope_92 | 65 | 65 | 65 | - | - | 200 | 65 | scope cap
+   case_07 | 2026-03-10 | 1 | ad_28 | scope_48 | 78 | 78 | 78 | - | - | 135 | 78 | scope cap
+   case_08 | 2026-05-07 | 0 | ad_36 | scope_119 | 82 | 82 | 82 | - | - | 131 | 82 | scope cap
+   case_09 | 2026-11-07 | 0 | ad_38 | scope_118 | 98 | 98 | 98 | - | - | 200 | 98 | scope cap
+   case_09 | 2026-11-07 | 1 | ad_40 | scope_90 | 66 | 66 | 66 | - | - | 102 | 66 | scope cap
+   case_10 | 2026-03-21 | 0 | ad_41 | scope_42 | 103 | 103 | 103 | - | - | 177 | 103 | scope cap
+   case_10 | 2026-03-21 | 1 | ad_41 | scope_36 | 74 | 77 | 77 | - | - | 74 | 74 | budget remainder
+   case_11 | 2026-08-07 | 0 | ad_47 | scope_17 | 78 | 78 | 78 | - | - | 200 | 78 | scope cap
+   case_11 | 2026-08-07 | 1 | ad_48 | scope_96 | 66 | 66 | 66 | - | - | 122 | 66 | scope cap
+   case_12 | 2026-12-16 | 0 | ad_53 | scope_101 | 75 | 75 | 75 | - | - | 125 | 75 | scope cap
+   case_12 | 2026-12-16 | 1 | ad_53 | scope_46 | 50 | 89 | 89 | - | - | 50 | 50 | budget remainder
+   case_14 | 2026-04-01 | 0 | ad_59 | scope_57 | 69 | 69 | 69 | - | - | 160 | 69 | scope cap
+   case_14 | 2026-04-01 | 1 | ad_60 | scope_14 | 88 | 88 | 88 | - | - | 91 | 88 | scope cap
+   case_15 | 2026-09-20 | 0 | ad_63 | scope_99 | 70 | 70 | 70 | - | - | 171 | 70 | scope cap
+   case_16 | 2026-12-17 | 0 | ad_69 | scope_93 | 30 | 75 | 75 | 30 | - | 200 | 30 | ad limit
+   case_16 | 2026-12-17 | 1 | ad_70 | scope_121 | 89 | 89 | 89 | - | - | 170 | 89 | scope cap
+   case_16 | 2026-12-17 | 2 | ad_70 | scope_93 | 45 | 75 | 45 | - | - | 81 | 45 | scope cap left after earlier ads
+   case_17 | 2026-05-10 | 0 | ad_73 | scope_114 | 69 | 69 | 69 | - | - | 128 | 69 | scope cap
+   case_17 | 2026-05-10 | 1 | ad_71 | scope_63 | 59 | 71 | 71 | - | - | 59 | 59 | budget remainder
+   case_18 | 2026-04-13 | 0 | ad_76 | scope_12 | 78 | 78 | 78 | - | - | 200 | 78 | scope cap
+   case_18 | 2026-04-13 | 1 | ad_75 | scope_122 | 68 | 68 | 68 | - | - | 122 | 68 | scope cap
+   case_19 | 2026-07-07 | 0 | ad_82 | scope_74 | 81 | 81 | 81 | - | - | 182 | 81 | scope cap
+   case_20 | 2026-11-27 | 0 | ad_87 | scope_34 | 94 | 94 | 94 | - | - | 191 | 94 | scope cap
+   case_20 | 2026-11-27 | 1 | ad_87 | scope_09 | 74 | 74 | 74 | - | - | 97 | 74 | scope cap
+   case_21 | 2026-09-30 | 0 | ad_92 | scope_68 | 99 | 99 | 99 | - | - | 154 | 99 | scope cap
+   case_21 | 2026-09-30 | 1 | ad_94 | scope_08 | 55 | 71 | 71 | - | - | 55 | 55 | budget remainder
+   case_22 | 2026-10-16 | 0 | ad_99 | scope_23 | 78 | 78 | 78 | - | - | 200 | 78 | scope cap
+   case_22 | 2026-10-16 | 1 | ad_100 | scope_109 | 78 | 78 | 78 | - | - | 122 | 78 | scope cap
+   case_23 | 2026-07-19 | 0 | ad_103 | scope_59 | 77 | 77 | 77 | - | - | 137 | 77 | scope cap
+   case_24 | 2026-10-08 | 0 | ad_107 | scope_38 | 84 | 84 | 84 | - | - | 177 | 84 | scope cap
+   case_24 | 2026-10-08 | 1 | ad_108 | scope_66 | 93 | 98 | 98 | - | - | 93 | 93 | budget remainder
+   case_25 | 2026-02-15 | 0 | ad_113 | scope_94 | 65 | 65 | 65 | - | - | 171 | 65 | scope cap
+   case_26 | 2026-07-23 | 0 | ad_120 | scope_70 | 25 | 105 | 105 | 25 | - | 162 | 25 | ad limit
+   case_26 | 2026-07-23 | 1 | ad_120 | scope_113 | 87 | 87 | 87 | - | - | 137 | 87 | scope cap
+   case_26 | 2026-07-23 | 2 | ad_117 | scope_70 | 50 | 105 | 80 | - | - | 50 | 50 | budget remainder
+   case_27 | 2026-06-27 | 0 | ad_124 | scope_26 | 84 | 84 | 84 | - | - | 197 | 84 | scope cap
+   case_27 | 2026-06-27 | 1 | ad_123 | scope_07 | 86 | 86 | 86 | - | - | 113 | 86 | scope cap
+   case_28 | 2026-05-18 | 0 | ad_127 | scope_81 | 76 | 76 | 76 | - | - | 177 | 76 | scope cap
+   case_28 | 2026-05-18 | 1 | ad_128 | scope_22 | 78 | 78 | 78 | - | - | 101 | 78 | scope cap
+   case_29 | 2026-09-08 | 0 | ad_132 | scope_55 | 96 | 96 | 96 | - | - | 145 | 96 | scope cap
+   case_30 | 2026-10-21 | 0 | ad_135 | scope_71 | 71 | 71 | 71 | - | - | 188 | 71 | scope cap
+   case_30 | 2026-10-21 | 1 | ad_137 | scope_27 | 81 | 81 | 81 | - | - | 117 | 81 | scope cap
+   case_31 | 2026-11-26 | 0 | ad_139 | scope_82 | 79 | 79 | 79 | - | - | 151 | 79 | scope cap
+   case_31 | 2026-11-26 | 1 | ad_139 | scope_61 | 72 | 79 | 79 | - | - | 72 | 72 | budget remainder
+   case_32 | 2026-07-12 | 0 | ad_102 | scope_123 | 40 | 40 | 40 | - | - | 40 | 40 | scope cap, budget remainder
+   case_33 | 2026-11-18 | 0 | ad_85 | scope_124 | 50 | 50 | 50 | - | - | 50 | 50 | scope cap, budget remainder
+   case_35 | 2026-04-15 | 0 | ad_76 | scope_126 | 50 | 70 | 70 | 50 | - | 70 | 50 | ad limit
+   case_636 | 2026-11-22 | 0 | ad_139 | scope_327 | 90 | 150 | 150 | 90 | - | 150 | 90 | ad limit
+   case_637 | 2026-11-22 | 0 | ad_139 | scope_328 | 120 | 150 | 150 | 120 | - | 150 | 120 | ad limit
+
+2. Binding constraint
+   gold allocations: 59 in 37 cases
+     equal to scope cap: 44
+     equal to scope cap left after earlier ads: 1
+     equal to ad limit: 6
+     equal to budget remainder: 10
+     equal to below every cap: 0
+   greedy rule min(scope cap left, ad limit, budget left) in listed order reproduces 59 of 59 allocations
+   cases where unallocated_budget_usd = budget - sum(allocations): 37 of 37
+
+3. How the caps combine
+   gold (case, scope) totals above the scope cap: 0 of 57
+   gold (case, scope) totals exactly at the scope cap: 45
+   scopes funded with 2 or more ads (per-scope total in play): 2
+     case_16 scope_93: ad_69=30, ad_70=45; total 75; cap 75
+     case_26 scope_70: ad_120=25, ad_117=50; total 75; cap 105
+   gold allocations above an applicable ad_limits max_spend_usd: 0
+   ads funded in 2 or more scopes of one case: 7; their total exceeds the largest of their scope caps in 7 (so no per-ad cap across scopes)
+   gold allocations with an ad limit whose ad is also funded in another scope: 1; the ad total there exceeds the limit in 1 (limit applies to its own (scope, ad) pair only when this equals the first count)
+
+4. Zero caps, NULL caps, eligibility
+   scopes owned by the 37 gold cases: 128 (eligible=1: 68, eligible=0: 60)
+   eligible=0 scopes funded by the gold: 0
+   eligible=1 scopes with scope cap 0: 9; funded: 0
+   eligible=1 scopes with NULL scope cap: 0; funded: 0
+   eligible=0 scopes with a non-NULL cap: 0
+   gold scopes with no case_scopes row: 0
+   gold scopes whose case_scopes.case_id is a different case: 0
+   gold scopes with a NULL scope cap: 0
+   (scope, ad) pairs of gold cases whose applicable ad limit is 0: 4; funded by the gold: 0
+   case with no allocation: case_13: budget 200; eligible scopes 2 with caps ['69', '85']
+   case with no allocation: case_34: budget 0; eligible scopes 1 with caps ['0']
+
+5. remaining_capacity
+   ad_limits rows: 792; with max_spend_usd only: 774; with remaining_capacity only: 0; with both: 18
+   rows with both where max_spend_usd = 0 and remaining_capacity = 0: 17
+   rows with both where remaining_capacity > 0: 1
+   case_01 ad_12 scope_110: remaining_capacity=12, max_spend_usd=55, gold allocation=55, gold cost_per_outcome=9
+       remaining x gold cost_per_outcome of the ad and scope = 108.00 (above gold: would not bind)
+       remaining x request outcome_value_usd = n/a (cannot test)
+       remaining x (outcome_value - incentive_cost) = n/a (cannot test)
+       remaining as dollars = 12.00 (below gold: contradicts gold)
+
+6. ad_limits dates and snapshots
+   A. Limit rows for the gold's own (scope, ad) pairs and cases (gold evidence)
+     ad-limit_01 case_01 scope_110 ad_12 as_of=2026-06-05 reported_on=2026-06-05 effective_on=2026-06-05
+     ad-limit_02 case_17 scope_114 ad_71 as_of=2026-05-10 reported_on=2026-05-10 effective_on=2026-05-10
+     ad-limit_03 case_17 scope_114 ad_74 as_of=2026-05-10 reported_on=2026-05-10 effective_on=2026-05-10
+     ad-limit_04 case_17 scope_63 ad_72 as_of=2026-05-10 reported_on=2026-05-10 effective_on=2026-05-10
+     ad-limit_05 case_16 scope_93 ad_69 as_of=2026-12-17 reported_on=2026-12-17 effective_on=2026-12-17
+     ad-limit_06 case_26 scope_70 ad_120 as_of=2026-07-23 reported_on=2026-07-23 effective_on=2026-07-23
+     ad-limit_07 case_35 scope_126 ad_75 as_of=2026-04-15 reported_on=2026-04-15 effective_on=2026-04-15
+     ad-limit_08 case_35 scope_126 ad_76 as_of=2026-04-15 reported_on=2026-04-15 effective_on=2026-04-15
+     ad-limit_69 case_636 scope_327 ad_139 as_of=2026-11-22 reported_on=2026-11-22 effective_on=2026-11-22
+     ad-limit_70 case_637 scope_328 ad_139 as_of=2026-11-22 reported_on=2026-11-22 effective_on=2026-11-22
+     rows for gold cases: 10; effective_on = reported_on = as_of in 10
+     (a row dated exactly as_of is used by the gold, so `<= as_of` is inclusive)
+     rule 'reported_on only, latest reported': greedy reproduces 59 of 59 gold allocations
+     rule 'effective_on only, latest effective': greedy reproduces 59 of 59 gold allocations
+     rule 'both on/before as_of, latest effective': greedy reproduces 59 of 59 gold allocations
+     rule 'both on/before as_of, latest reported': greedy reproduces 59 of 59 gold allocations
+     rule 'no date filter, latest reported': greedy reproduces 59 of 59 gold allocations
+     the gold cannot tell the rules apart when every row has all three dates equal
+
+   B. Inferred from rows of the other cases (NO gold evidence, design input only)
+     rows in scopes of other cases with a known as_of: 782 (no as_of known: 0)
+     (scope, ad) groups: 414; groups with 2 or more rows: 194
+     rows with reported_on <= as_of < effective_on (published, not yet in force): 68
+     rows with reported_on > as_of (not yet published): 116
+     groups where 'reported only' and 'effective only' pick different rows: 68
+     groups where 'reported only' and 'both, latest effective' differ: 68
+     groups where 'both, latest effective' and 'both, latest reported' differ: 0
+     groups with no visible row under 'both on/before as_of': 0
+
+7. ad_limits.reason texts
+   ad_limits rows: 792; distinct reason texts: 263; distinct patterns (numbers replaced): 214
+   categories (judged from wording, not from the data):
+      276  spend cap  (max_spend_usd = 0 in 6, > 0 in 270)
+      146  future window (not yet current)  (max_spend_usd = 0 in 0, > 0 in 146)
+      100  superseded or provisional  (max_spend_usd = 0 in 0, > 0 in 100)
+       94  creative rule  (max_spend_usd = 0 in 0, > 0 in 94)
+       74  stock or fulfillment capacity  (max_spend_usd = 0 in 11, > 0 in 63)
+       50  indivisible block booking / finance terms  (max_spend_usd = 0 in 0, > 0 in 50)
+       34  other (creative or version-history wording)  (max_spend_usd = 0 in 0, > 0 in 34)
+       10  closed route  (max_spend_usd = 0 in 4, > 0 in 6)
+        8  test price or timing rule  (max_spend_usd = 0 in 0, > 0 in 8)
+   examples (8 shortened, as data):
+     [spend cap] Boston operations cleared up to $55 of additional spend for this placement and variant.
+     [future window (not yet current)] Revised placement clearance after the next inventory check.
+     [superseded or provisional] Provisional clearance before the placement review.
+     [creative rule] The shared caption is enough during temporary text placement. Motion inventory is paused until the next rev...
+     [stock or fulfillment capacity] The available stock supports only $30 of additional spend for this version in the scope.
+     [indivisible block booking / finance terms] Signed indivisible booking for the next flight: $131 total, one market and ad. This is the full block price...
+     [other (creative or version-history wording)] The preliminary quote assumed a motion placement that would show the app selector.
+     [closed route] The creative names the other market's parlour.
+   patterns (count, text with numbers replaced; top 15):
+       68  Placement approval for this variant and segment.
+       68  Current signed spend clearance for this placement.
+       60  Current approved ceiling for this delivery line.
+       34  Approved local backup capacity.
+       34  Earlier provisional allocation limit.
+       34  Next allocation window after the current booking closes.
+       20  Provisional clearance before the placement review.
+       20  Revised placement clearance after the next inventory check.
+       20  Signed indivisible booking for the next flight: $N total, one market and ad. This is the full block price, ...
+       20  Signed account finance terms for this full $N booking. Contribution is $N per qualifying order, after merch...
+       16  Signed placement clearance for the current rollout.
+       10  Earlier provisional booking quote. The signed quote supersedes it.
+       10  Next-cycle finance revision: contribution $N before incentive. Not approved for the current booking.
+        4  For the next Nashik placement, the only cleared render of the common storefront photo is the top N% of its ...
+        3  The creative names the other market's parlour.
+
+8. Conclusion: All 59 gold allocations in 37 cases are explained by one rule: each allocation is the smallest of (a) the scope cap minus what earlier ads in the same scope already took (a per-scope total), (b) the ad_limits max_spend_usd of that (scope, ad) pair, and (c) the budget left; there is no per-ad cap across scopes.

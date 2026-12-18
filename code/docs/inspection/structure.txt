@@ -1,0 +1,659 @@
+Dataset sqlite structure (opened read-only)
+sqlite files found: 8
+  - ab_tests.sqlite
+  - ad_limits.sqlite
+  - ads.sqlite
+  - case_scopes.sqlite
+  - delivery_report.sqlite
+  - outcome_reports.sqlite
+  - secondary_reports.sqlite
+  - video_segment_metrics.sqlite
+
+========================================================================
+FILE ab_tests.sqlite
+  tables: ab_tests
+
+TABLE ab_tests
+  row count: 210
+  declared schema:
+    CREATE TABLE "ab_tests" (
+            comparison_id TEXT NOT NULL,
+            arm_id TEXT NOT NULL,
+            delivery_id TEXT NOT NULL,
+            assignment_method TEXT NOT NULL,
+            changed_element TEXT NOT NULL,
+            held_fixed TEXT NOT NULL,
+            reported_on TEXT NOT NULL,
+            PRIMARY KEY (comparison_id,arm_id,delivery_id)
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: comparison_id | TEXT | NOT NULL | no default | 1
+    1: arm_id | TEXT | NOT NULL | no default | 2
+    2: delivery_id | TEXT | NOT NULL | no default | 3
+    3: assignment_method | TEXT | NOT NULL | no default | -
+    4: changed_element | TEXT | NOT NULL | no default | -
+    5: held_fixed | TEXT | NOT NULL | no default | -
+    6: reported_on | TEXT | NOT NULL | no default | -
+  declared primary key: comparison_id, arm_id, delivery_id
+  indexes:
+    sqlite_autoindex_ab_tests_1 | unique | origin=pk | columns: comparison_id, arm_id, delivery_id
+  sample rows (first 5, showing 5):
+    row 1:
+      comparison_id = 'ab-test_01'
+      arm_id = 'arm_01'
+      delivery_id = 'delivery_01'
+      assignment_method = 'Arm A drew its control group at random from “new eligible iPhone customers”. Starbucks ran this ad ...[25 more chars]
+      changed_element = 'This is the Starbucks control in Boston. The caption opens with “On a tight break? Order in the Sta...[170 more chars]
+      held_fixed = 'Both arms shared copy, CTA label, offer, audience, placement, delivery dates, and total arm spend. ...[68 more chars]
+      reported_on = '2026-06-03'
+    row 2:
+      comparison_id = 'ab-test_01'
+      arm_id = 'arm_02'
+      delivery_id = 'delivery_02'
+      assignment_method = 'Arm B received a randomized share of “new eligible iPhone customers”. Starbucks ran this ad in Bost...[18 more chars]
+      changed_element = 'This is the Starbucks treatment in Boston. The caption opens with “On a tight break? Order in the S...[145 more chars]
+      held_fixed = 'Both arms shared copy, CTA label, offer, audience, placement, delivery dates, and total arm spend. ...[70 more chars]
+      reported_on = '2026-06-03'
+    row 3:
+      comparison_id = 'ab-test_32'
+      arm_id = 'arm_01'
+      delivery_id = 'delivery_517'
+      assignment_method = 'Arm A drew its control group at random from “adults in participating shops’ pickup areas”. CHAGEE r...[41 more chars]
+      changed_element = 'This is the CHAGEE control in Los Angeles. The caption opens with “Which tiramisu tea are you picki...[194 more chars]
+      held_fixed = 'Both arms shared audience, placement, caption, and total arm spend. The CHAGEE control ran on Faceb...[39 more chars]
+      reported_on = '2026-07-12'
+    row 4:
+      comparison_id = 'ab-test_32'
+      arm_id = 'arm_02'
+      delivery_id = 'delivery_518'
+      assignment_method = 'Arm B received a randomized share of “adults in participating shops’ pickup areas”. CHAGEE ran this...[34 more chars]
+      changed_element = 'This is the CHAGEE treatment in Los Angeles. The caption opens with “Which tiramisu tea are you pic...[169 more chars]
+      held_fixed = 'Both arms shared audience, placement, caption, and total arm spend. The CHAGEE treatment ran on Fac...[41 more chars]
+      reported_on = '2026-07-12'
+    row 5:
+      comparison_id = 'ab-test_539'
+      arm_id = 'arm_01'
+      delivery_id = 'delivery_523'
+      assignment_method = 'IKEA ran this ad in New York City on 2025-12-06. Arm A drew its control group at random from “Dress...[46 more chars]
+      changed_element = 'This is the IKEA control in New York City. The caption opens with “Own an eligible IKEA dresser and...[178 more chars]
+      held_fixed = 'Both arms shared audience eligibility, platform and placement, delivery dates, media asset, offer, ...[123 more chars]
+      reported_on = '2025-12-15'
+
+========================================================================
+FILE ad_limits.sqlite
+  tables: ad_limits
+
+TABLE ad_limits
+  row count: 792
+  declared schema:
+    CREATE TABLE ad_limits (
+            limit_id TEXT PRIMARY KEY NOT NULL,
+            scope_id TEXT NOT NULL,
+            ad_id TEXT NOT NULL,
+            max_spend_usd REAL CHECK (max_spend_usd >= 0),
+            remaining_capacity INTEGER CHECK (remaining_capacity >= 0),
+            effective_on TEXT NOT NULL,
+            reported_on TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            CHECK (max_spend_usd IS NOT NULL OR remaining_capacity IS NOT NULL)
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: limit_id | TEXT | NOT NULL | no default | 1
+    1: scope_id | TEXT | NOT NULL | no default | -
+    2: ad_id | TEXT | NOT NULL | no default | -
+    3: max_spend_usd | REAL | nullable | no default | -
+    4: remaining_capacity | INTEGER | nullable | no default | -
+    5: effective_on | TEXT | NOT NULL | no default | -
+    6: reported_on | TEXT | NOT NULL | no default | -
+    7: reason | TEXT | NOT NULL | no default | -
+  declared primary key: limit_id
+  indexes:
+    sqlite_autoindex_ad_limits_1 | unique | origin=pk | columns: limit_id
+  sample rows (first 5, showing 5):
+    row 1:
+      limit_id = 'ad-limit_01'
+      scope_id = 'scope_110'
+      ad_id = 'ad_12'
+      max_spend_usd = 55.0
+      remaining_capacity = 12
+      effective_on = '2026-06-05'
+      reported_on = '2026-06-05'
+      reason = 'Boston operations cleared up to $55 of additional spend for this placement and variant.'
+    row 2:
+      limit_id = 'ad-limit_02'
+      scope_id = 'scope_114'
+      ad_id = 'ad_71'
+      max_spend_usd = 0.0
+      remaining_capacity = NULL
+      effective_on = '2026-05-10'
+      reported_on = '2026-05-10'
+      reason = "The creative names the other market's parlour."
+    row 3:
+      limit_id = 'ad-limit_03'
+      scope_id = 'scope_114'
+      ad_id = 'ad_74'
+      max_spend_usd = 0.0
+      remaining_capacity = NULL
+      effective_on = '2026-05-10'
+      reported_on = '2026-05-10'
+      reason = "The creative names the other market's parlour."
+    row 4:
+      limit_id = 'ad-limit_04'
+      scope_id = 'scope_63'
+      ad_id = 'ad_72'
+      max_spend_usd = 0.0
+      remaining_capacity = NULL
+      effective_on = '2026-05-10'
+      reported_on = '2026-05-10'
+      reason = "The creative names the other market's parlour."
+    row 5:
+      limit_id = 'ad-limit_05'
+      scope_id = 'scope_93'
+      ad_id = 'ad_69'
+      max_spend_usd = 30.0
+      remaining_capacity = NULL
+      effective_on = '2026-12-17'
+      reported_on = '2026-12-17'
+      reason = 'The available stock supports only $30 of additional spend for this version in the scope.'
+
+========================================================================
+FILE ads.sqlite
+  tables: ads
+
+TABLE ads
+  row count: 221
+  declared schema:
+    CREATE TABLE "ads" (
+                ad_id TEXT PRIMARY KEY NOT NULL,
+                campaign_id TEXT NOT NULL,
+                ad_copy TEXT,
+                cta TEXT,
+                media_path TEXT NOT NULL DEFAULT '',
+                ad_source TEXT NOT NULL CHECK (ad_source IN ('campaign','peer')),
+                brand TEXT NOT NULL,
+                UNIQUE (campaign_id, ad_id)
+            )
+  columns (name | declared type | not null | default | pk position):
+    0: ad_id | TEXT | NOT NULL | no default | 1
+    1: campaign_id | TEXT | NOT NULL | no default | -
+    2: ad_copy | TEXT | nullable | no default | -
+    3: cta | TEXT | nullable | no default | -
+    4: media_path | TEXT | NOT NULL | default '' | -
+    5: ad_source | TEXT | NOT NULL | no default | -
+    6: brand | TEXT | NOT NULL | no default | -
+  declared primary key: ad_id
+  indexes:
+    sqlite_autoindex_ads_2 | unique | origin=u | columns: campaign_id, ad_id
+    sqlite_autoindex_ads_1 | unique | origin=pk | columns: ad_id
+  sample rows (first 5, showing 5):
+    row 1:
+      ad_id = 'ad_28'
+      campaign_id = 'campaign_06'
+      ad_copy = 'Bring four eligible phones and see whether your household qualifies for the advertised AT&T unlimit...[60 more chars]
+      cta = 'Shop Now'
+      media_path = 'media/att/bring-your-phone-still-1448495016928983.jpg'
+      ad_source = 'campaign'
+      brand = 'AT&T'
+    row 2:
+      ad_id = 'ad_52'
+      campaign_id = 'campaign_11'
+      ad_copy = 'Discover the Calico Critters Red Roof Cozy Cottage—your new home-sweet-home in Calico Village! 🏡✨'
+      cta = 'Shop now'
+      media_path = 'media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4'
+      ad_source = 'campaign'
+      brand = 'Barnes & Noble'
+    row 3:
+      ad_id = 'ad_121'
+      campaign_id = 'campaign_25'
+      ad_copy = 'Long distance sisters = saying yes to any excuse to be together 🥹 Grateful she’s always down for th...[14 more chars]
+      cta = 'Shop now'
+      media_path = 'media/jbl/soundgear-sisters-getaway-1148597707925628.mp4'
+      ad_source = 'campaign'
+      brand = 'JBL'
+    row 4:
+      ad_id = 'ad_116'
+      campaign_id = 'campaign_24'
+      ad_copy = NULL
+      cta = NULL
+      media_path = 'media/lovable/tools-that-fit-15s-2671352843267916.mp4'
+      ad_source = 'campaign'
+      brand = 'Lovable'
+    row 5:
+      ad_id = 'ad_25'
+      campaign_id = 'campaign_05'
+      ad_copy = "Building APIs in financial services? Get the FinServ edition of Postman's guide to managing API spr...[37 more chars]
+      cta = 'Download'
+      media_path = 'media/postman/api-platform-finserv-guide-4126846444292440.jpg'
+      ad_source = 'campaign'
+      brand = 'Postman'
+
+========================================================================
+FILE case_scopes.sqlite
+  tables: case_scopes
+
+TABLE case_scopes
+  row count: 1239
+  declared schema:
+    CREATE TABLE case_scopes (
+            scope_id TEXT PRIMARY KEY NOT NULL,
+            case_id TEXT,
+            country TEXT NOT NULL,
+            region TEXT,
+            audience TEXT NOT NULL,
+            platform TEXT NOT NULL,
+            channel TEXT NOT NULL,
+            device TEXT,
+            os TEXT,
+            language TEXT,
+            age_band TEXT,
+            eligible INTEGER CHECK (eligible IN (0,1)),
+            max_spend_usd REAL CHECK (max_spend_usd >= 0),
+            CHECK (case_id IS NOT NULL AND eligible IS NOT NULL
+                OR case_id IS NULL AND eligible IS NULL AND max_spend_usd IS NULL)
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: scope_id | TEXT | NOT NULL | no default | 1
+    1: case_id | TEXT | nullable | no default | -
+    2: country | TEXT | NOT NULL | no default | -
+    3: region | TEXT | nullable | no default | -
+    4: audience | TEXT | NOT NULL | no default | -
+    5: platform | TEXT | NOT NULL | no default | -
+    6: channel | TEXT | NOT NULL | no default | -
+    7: device | TEXT | nullable | no default | -
+    8: os | TEXT | nullable | no default | -
+    9: language | TEXT | nullable | no default | -
+    10: age_band | TEXT | nullable | no default | -
+    11: eligible | INTEGER | nullable | no default | -
+    12: max_spend_usd | REAL | nullable | no default | -
+  declared primary key: scope_id
+  indexes:
+    sqlite_autoindex_case_scopes_1 | unique | origin=pk | columns: scope_id
+  sample rows (first 5, showing 5):
+    row 1:
+      scope_id = 'scope_01'
+      case_id = 'case_10'
+      country = 'KR'
+      region = 'Seoul'
+      audience = 'working professionals considering a foldable phone'
+      platform = 'Facebook'
+      channel = 'facebook_feed'
+      device = 'mobile'
+      os = 'iOS'
+      language = 'ko-KR'
+      age_band = '25–44'
+      eligible = 0
+      max_spend_usd = NULL
+    row 2:
+      scope_id = 'scope_02'
+      case_id = 'case_06'
+      country = 'US'
+      region = 'United States'
+      audience = 'platform engineering leads'
+      platform = 'Facebook'
+      channel = 'facebook_feed'
+      device = 'mobile'
+      os = 'iOS'
+      language = 'en-US'
+      age_band = '18+'
+      eligible = 1
+      max_spend_usd = 74.0
+    row 3:
+      scope_id = 'scope_03'
+      case_id = 'case_30'
+      country = 'SG'
+      region = 'Singapore'
+      audience = 'internal developer-tooling and platform engineering teams'
+      platform = 'Facebook'
+      channel = 'facebook_feed'
+      device = 'desktop'
+      os = 'web'
+      language = 'en-SG'
+      age_band = '25–49'
+      eligible = 0
+      max_spend_usd = NULL
+    row 4:
+      scope_id = 'scope_04'
+      case_id = 'case_04'
+      country = 'US'
+      region = 'Boston'
+      audience = 'commuters who have already placed an app order'
+      platform = 'Facebook'
+      channel = 'facebook_feed'
+      device = 'mobile'
+      os = 'iOS'
+      language = 'en-US'
+      age_band = '18+'
+      eligible = 0
+      max_spend_usd = NULL
+    row 5:
+      scope_id = 'scope_05'
+      case_id = 'case_08'
+      country = 'IN'
+      region = 'Mumbai'
+      audience = 'shoppers with compatible iPhones'
+      platform = 'Instagram'
+      channel = 'instagram_reels'
+      device = 'mobile'
+      os = 'iOS'
+      language = 'en-IN'
+      age_band = '18+'
+      eligible = 0
+      max_spend_usd = NULL
+
+========================================================================
+FILE delivery_report.sqlite
+  tables: delivery_report
+
+TABLE delivery_report
+  row count: 2155
+  declared schema:
+    CREATE TABLE delivery_report (
+            delivery_id TEXT PRIMARY KEY NOT NULL,
+            scope_id TEXT NOT NULL,
+            delivery_date TEXT NOT NULL,
+            impressions INTEGER NOT NULL CHECK (impressions >= 0),
+            clicks INTEGER NOT NULL CHECK (clicks >= 0),
+            interactions INTEGER CHECK (interactions >= 0),
+            video_starts INTEGER CHECK (video_starts >= 0),
+            spend_usd REAL NOT NULL CHECK (spend_usd >= 0),
+            ad_id TEXT NOT NULL
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: delivery_id | TEXT | NOT NULL | no default | 1
+    1: scope_id | TEXT | NOT NULL | no default | -
+    2: delivery_date | TEXT | NOT NULL | no default | -
+    3: impressions | INTEGER | NOT NULL | no default | -
+    4: clicks | INTEGER | NOT NULL | no default | -
+    5: interactions | INTEGER | nullable | no default | -
+    6: video_starts | INTEGER | nullable | no default | -
+    7: spend_usd | REAL | NOT NULL | no default | -
+    8: ad_id | TEXT | NOT NULL | no default | -
+  declared primary key: delivery_id
+  indexes:
+    sqlite_autoindex_delivery_report_1 | unique | origin=pk | columns: delivery_id
+  sample rows (first 5, showing 5):
+    row 1:
+      delivery_id = 'delivery_01'
+      scope_id = 'scope_110'
+      delivery_date = '2026-05-26'
+      impressions = 6400
+      clicks = 168
+      interactions = 245
+      video_starts = 1040
+      spend_usd = 72.0
+      ad_id = 'ad_13'
+    row 2:
+      delivery_id = 'delivery_02'
+      scope_id = 'scope_110'
+      delivery_date = '2026-05-26'
+      impressions = 6400
+      clicks = 132
+      interactions = 164
+      video_starts = NULL
+      spend_usd = 72.0
+      ad_id = 'ad_12'
+    row 3:
+      delivery_id = 'delivery_03'
+      scope_id = 'scope_29'
+      delivery_date = '2026-05-27'
+      impressions = 7550
+      clicks = 193
+      interactions = 271
+      video_starts = 1180
+      spend_usd = 90.0
+      ad_id = 'ad_13'
+    row 4:
+      delivery_id = 'delivery_04'
+      scope_id = 'scope_29'
+      delivery_date = '2026-05-31'
+      impressions = 7430
+      clicks = 151
+      interactions = 184
+      video_starts = NULL
+      spend_usd = 90.0
+      ad_id = 'ad_12'
+    row 5:
+      delivery_id = 'delivery_05'
+      scope_id = 'scope_54'
+      delivery_date = '2026-01-06'
+      impressions = 6611
+      clicks = 108
+      interactions = 114
+      video_starts = NULL
+      spend_usd = 68.0
+      ad_id = 'ad_02'
+
+========================================================================
+FILE outcome_reports.sqlite
+  tables: outcome_reports
+
+TABLE outcome_reports
+  row count: 4571
+  declared schema:
+    CREATE TABLE outcome_reports (
+            report_id TEXT PRIMARY KEY NOT NULL,
+            delivery_id TEXT NOT NULL,
+            event TEXT NOT NULL,
+            stage TEXT NOT NULL CHECK (stage IN ('funnel','outcome')),
+            count INTEGER CHECK (count >= 0),
+            reported_on TEXT NOT NULL,
+            settles_on TEXT,
+            measurement_definition TEXT,
+            CHECK (settles_on IS NULL OR (count IS NULL AND settles_on >= reported_on)),
+            UNIQUE (delivery_id,event,reported_on)
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: report_id | TEXT | NOT NULL | no default | 1
+    1: delivery_id | TEXT | NOT NULL | no default | -
+    2: event | TEXT | NOT NULL | no default | -
+    3: stage | TEXT | NOT NULL | no default | -
+    4: count | INTEGER | nullable | no default | -
+    5: reported_on | TEXT | NOT NULL | no default | -
+    6: settles_on | TEXT | nullable | no default | -
+    7: measurement_definition | TEXT | nullable | no default | -
+  declared primary key: report_id
+  indexes:
+    sqlite_autoindex_outcome_reports_2 | unique | origin=u | columns: delivery_id, event, reported_on
+    sqlite_autoindex_outcome_reports_1 | unique | origin=pk | columns: report_id
+  sample rows (first 5, showing 5):
+    row 1:
+      report_id = 'outcome-report_01'
+      delivery_id = 'delivery_01'
+      event = 'attributed_new_install'
+      stage = 'funnel'
+      count = 25
+      reported_on = '2026-05-29'
+      settles_on = NULL
+      measurement_definition = NULL
+    row 2:
+      report_id = 'outcome-report_02'
+      delivery_id = 'delivery_01'
+      event = 'first_fulfilled_attributed_app_order'
+      stage = 'outcome'
+      count = 12
+      reported_on = '2026-05-29'
+      settles_on = NULL
+      measurement_definition = NULL
+    row 3:
+      report_id = 'outcome-report_03'
+      delivery_id = 'delivery_02'
+      event = 'attributed_new_install'
+      stage = 'funnel'
+      count = 25
+      reported_on = '2026-05-29'
+      settles_on = NULL
+      measurement_definition = NULL
+    row 4:
+      report_id = 'outcome-report_04'
+      delivery_id = 'delivery_02'
+      event = 'first_fulfilled_attributed_app_order'
+      stage = 'outcome'
+      count = 8
+      reported_on = '2026-05-29'
+      settles_on = NULL
+      measurement_definition = NULL
+    row 5:
+      report_id = 'outcome-report_05'
+      delivery_id = 'delivery_03'
+      event = 'attributed_new_install'
+      stage = 'funnel'
+      count = 30
+      reported_on = '2026-05-30'
+      settles_on = NULL
+      measurement_definition = NULL
+
+========================================================================
+FILE secondary_reports.sqlite
+  tables: secondary_reports
+
+TABLE secondary_reports
+  row count: 2193
+  declared schema:
+    CREATE TABLE secondary_reports (
+            report_id TEXT PRIMARY KEY NOT NULL,
+            delivery_id TEXT NOT NULL,
+            metric TEXT NOT NULL,
+            numerator INTEGER CHECK (numerator BETWEEN 0 AND denominator),
+            denominator INTEGER CHECK (denominator >= 0),
+            window_days INTEGER NOT NULL CHECK (window_days >= 0),
+            reported_on TEXT NOT NULL,
+            settles_on TEXT,
+            CHECK (numerator IS NULL OR denominator IS NOT NULL),
+            CHECK (settles_on IS NULL OR (numerator IS NULL AND settles_on >= reported_on)),
+            UNIQUE (delivery_id,metric,reported_on)
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: report_id | TEXT | NOT NULL | no default | 1
+    1: delivery_id | TEXT | NOT NULL | no default | -
+    2: metric | TEXT | NOT NULL | no default | -
+    3: numerator | INTEGER | nullable | no default | -
+    4: denominator | INTEGER | nullable | no default | -
+    5: window_days | INTEGER | NOT NULL | no default | -
+    6: reported_on | TEXT | NOT NULL | no default | -
+    7: settles_on | TEXT | nullable | no default | -
+  declared primary key: report_id
+  indexes:
+    sqlite_autoindex_secondary_reports_2 | unique | origin=u | columns: delivery_id, metric, reported_on
+    sqlite_autoindex_secondary_reports_1 | unique | origin=pk | columns: report_id
+  sample rows (first 5, showing 5):
+    row 1:
+      report_id = 'secondary-report_01'
+      delivery_id = 'delivery_01'
+      metric = 'seven_day_uninstall_rate'
+      numerator = 3
+      denominator = 25
+      window_days = 7
+      reported_on = '2026-06-03'
+      settles_on = NULL
+    row 2:
+      report_id = 'secondary-report_02'
+      delivery_id = 'delivery_02'
+      metric = 'seven_day_uninstall_rate'
+      numerator = 1
+      denominator = 25
+      window_days = 7
+      reported_on = '2026-06-03'
+      settles_on = NULL
+    row 3:
+      report_id = 'secondary-report_03'
+      delivery_id = 'delivery_03'
+      metric = 'seven_day_uninstall_rate'
+      numerator = 1
+      denominator = 30
+      window_days = 7
+      reported_on = '2026-06-04'
+      settles_on = NULL
+    row 4:
+      report_id = 'secondary-report_04'
+      delivery_id = 'delivery_04'
+      metric = 'seven_day_uninstall_rate'
+      numerator = NULL
+      denominator = 28
+      window_days = 7
+      reported_on = '2026-06-05'
+      settles_on = '2026-06-08'
+    row 5:
+      report_id = 'secondary-report_05'
+      delivery_id = 'delivery_04'
+      metric = 'seven_day_uninstall_rate'
+      numerator = 0
+      denominator = 28
+      window_days = 7
+      reported_on = '2026-06-08'
+      settles_on = NULL
+
+========================================================================
+FILE video_segment_metrics.sqlite
+  tables: video_segment_metrics
+
+TABLE video_segment_metrics
+  row count: 594
+  declared schema:
+    CREATE TABLE video_segment_metrics (
+            segment_report_id TEXT PRIMARY KEY NOT NULL,
+            delivery_id TEXT NOT NULL,
+            segment_start_ms INTEGER NOT NULL CHECK (segment_start_ms >= 0),
+            segment_end_ms INTEGER NOT NULL CHECK (segment_end_ms > segment_start_ms),
+            playbacks_at_start INTEGER NOT NULL CHECK (playbacks_at_start >= 0),
+            playbacks_at_end INTEGER NOT NULL CHECK (playbacks_at_end BETWEEN 0 AND playbacks_at_start),
+            cta_clicks INTEGER CHECK (cta_clicks >= 0),
+            reported_on TEXT NOT NULL
+        )
+  columns (name | declared type | not null | default | pk position):
+    0: segment_report_id | TEXT | NOT NULL | no default | 1
+    1: delivery_id | TEXT | NOT NULL | no default | -
+    2: segment_start_ms | INTEGER | NOT NULL | no default | -
+    3: segment_end_ms | INTEGER | NOT NULL | no default | -
+    4: playbacks_at_start | INTEGER | NOT NULL | no default | -
+    5: playbacks_at_end | INTEGER | NOT NULL | no default | -
+    6: cta_clicks | INTEGER | nullable | no default | -
+    7: reported_on | TEXT | NOT NULL | no default | -
+  declared primary key: segment_report_id
+  indexes:
+    sqlite_autoindex_video_segment_metrics_1 | unique | origin=pk | columns: segment_report_id
+  sample rows (first 5, showing 5):
+    row 1:
+      segment_report_id = 'video-segment_01'
+      delivery_id = 'delivery_03'
+      segment_start_ms = 0
+      segment_end_ms = 3000
+      playbacks_at_start = 1180
+      playbacks_at_end = 690
+      cta_clicks = 14
+      reported_on = '2026-05-28'
+    row 2:
+      segment_report_id = 'video-segment_02'
+      delivery_id = 'delivery_03'
+      segment_start_ms = 3000
+      segment_end_ms = 4000
+      playbacks_at_start = 690
+      playbacks_at_end = 580
+      cta_clicks = 36
+      reported_on = '2026-05-28'
+    row 3:
+      segment_report_id = 'video-segment_03'
+      delivery_id = 'delivery_45'
+      segment_start_ms = 0
+      segment_end_ms = 3100
+      playbacks_at_start = 567
+      playbacks_at_end = 390
+      cta_clicks = 10
+      reported_on = '2026-05-17'
+    row 4:
+      segment_report_id = 'video-segment_04'
+      delivery_id = 'delivery_45'
+      segment_start_ms = 3100
+      segment_end_ms = 6400
+      playbacks_at_start = 390
+      playbacks_at_end = 275
+      cta_clicks = 2
+      reported_on = '2026-05-17'
+    row 5:
+      segment_report_id = 'video-segment_05'
+      delivery_id = 'delivery_46'
+      segment_start_ms = 0
+      segment_end_ms = 3100
+      playbacks_at_start = 893
+      playbacks_at_end = 601
+      cta_clicks = 1
+      reported_on = '2026-05-17'

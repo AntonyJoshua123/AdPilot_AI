@@ -1,0 +1,599 @@
+Gold_Set versus simple pooling (THROWAWAY analysis for task 1.9; M2 builds the real one)
+A gold case matches when every one of its decision_metrics_json entries is reproduced:
+spend_usd, qualifying_outcomes (when the gold has them), primary value and status,
+secondary value, status and meets_limit, plus the operator, limit and metric names.
+
+MATCH inclusive_as_of: 37/37   (best variant: cutoff=inclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=no)
+MATCH exclusive_as_of: 33/37   (best variant: cutoff=exclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=no)
+Rounding modes that tie with the best variant: inclusive half_even, py_round; exclusive half_even, py_round
+MATCH inclusive_as_of reference (rule=latest, no other switches): 29/37
+MATCH exclusive_as_of reference (rule=latest, no other switches): 2/37
+inclusive_as_of means a report with reported_on <= as_of counts; exclusive_as_of means reported_on < as_of.
+
+1. EVIDENCE SHAPE
+========================================================================
+  gold entries: 270; deliveries per entry: 1 deliveries x270
+  deliveries (entry x delivery): 270; with delivery_date > as_of: 0
+  deliveries with more than one version of the outcome report: 0
+  deliveries with more than one version of the secondary report: 61
+  deliveries with no success-event outcome row at all: 0
+  deliveries with no secondary row at all: 0
+  success-event rows whose stage is not 'outcome' (excluded): 0
+
+2. SNAPSHOT RULES
+========================================================================
+  (a) latest snapshot per delivery inside the cutoff; a NULL latest is pending
+  (c) latest snapshot with a non-NULL value; NULL (pending) snapshots ignored
+  (b) sum of every settled snapshot inside the cutoff (double-counting trap)
+
+3. RESULTS FOR EVERY VARIANT (cutoff x snapshot rule x delivery filter x missing)
+========================================================================
+  cutoff=inclusive rule=latest rounding=half_up missing_is_pending=no delivery_date<=as_of=no: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_down missing_is_pending=no delivery_date<=as_of=no: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest rounding=py_round missing_is_pending=no delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_up missing_is_pending=no delivery_date<=as_of=yes: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_down missing_is_pending=no delivery_date<=as_of=yes: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest rounding=py_round missing_is_pending=no delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_up missing_is_pending=yes delivery_date<=as_of=no: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_down missing_is_pending=yes delivery_date<=as_of=no: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest rounding=py_round missing_is_pending=yes delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_up missing_is_pending=yes delivery_date<=as_of=yes: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest rounding=half_down missing_is_pending=yes delivery_date<=as_of=yes: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest rounding=py_round missing_is_pending=yes delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_up missing_is_pending=no delivery_date<=as_of=no: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest_settled rounding=half_even missing_is_pending=no delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_down missing_is_pending=no delivery_date<=as_of=no: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest_settled rounding=py_round missing_is_pending=no delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_up missing_is_pending=no delivery_date<=as_of=yes: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest_settled rounding=half_even missing_is_pending=no delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_down missing_is_pending=no delivery_date<=as_of=yes: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest_settled rounding=py_round missing_is_pending=no delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_up missing_is_pending=yes delivery_date<=as_of=no: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest_settled rounding=half_even missing_is_pending=yes delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_down missing_is_pending=yes delivery_date<=as_of=no: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest_settled rounding=py_round missing_is_pending=yes delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_up missing_is_pending=yes delivery_date<=as_of=yes: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=latest_settled rounding=half_even missing_is_pending=yes delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=latest_settled rounding=half_down missing_is_pending=yes delivery_date<=as_of=yes: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=latest_settled rounding=py_round missing_is_pending=yes delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_up missing_is_pending=no delivery_date<=as_of=no: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=sum_all rounding=half_even missing_is_pending=no delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_down missing_is_pending=no delivery_date<=as_of=no: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=sum_all rounding=py_round missing_is_pending=no delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_up missing_is_pending=no delivery_date<=as_of=yes: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=sum_all rounding=half_even missing_is_pending=no delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_down missing_is_pending=no delivery_date<=as_of=yes: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=sum_all rounding=py_round missing_is_pending=no delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_up missing_is_pending=yes delivery_date<=as_of=no: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=sum_all rounding=half_even missing_is_pending=yes delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_down missing_is_pending=yes delivery_date<=as_of=no: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=sum_all rounding=py_round missing_is_pending=yes delivery_date<=as_of=no: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_up missing_is_pending=yes delivery_date<=as_of=yes: cases 29/37, entries 260/270; mismatching fields: primary_value x9, secondary_value x1
+  cutoff=inclusive rule=sum_all rounding=half_even missing_is_pending=yes delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=inclusive rule=sum_all rounding=half_down missing_is_pending=yes delivery_date<=as_of=yes: cases 36/37, entries 269/270; mismatching fields: primary_value x1
+  cutoff=inclusive rule=sum_all rounding=py_round missing_is_pending=yes delivery_date<=as_of=yes: cases 37/37, entries 270/270
+  cutoff=exclusive rule=latest rounding=half_up missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 198/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x66, secondary_value x7
+  cutoff=exclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_down missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 203/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest rounding=py_round missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_up missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 198/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x66, secondary_value x7
+  cutoff=exclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_down missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 203/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest rounding=py_round missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_up missing_is_pending=yes delivery_date<=as_of=no: cases 25/37, entries 254/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x6, secondary_value x7
+  cutoff=exclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=no: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_down missing_is_pending=yes delivery_date<=as_of=no: cases 32/37, entries 263/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest rounding=py_round missing_is_pending=yes delivery_date<=as_of=no: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_up missing_is_pending=yes delivery_date<=as_of=yes: cases 25/37, entries 254/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x6, secondary_value x7
+  cutoff=exclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=yes: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest rounding=half_down missing_is_pending=yes delivery_date<=as_of=yes: cases 32/37, entries 263/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest rounding=py_round missing_is_pending=yes delivery_date<=as_of=yes: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_up missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 198/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x66, secondary_value x7
+  cutoff=exclusive rule=latest_settled rounding=half_even missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_down missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 203/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=py_round missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_up missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 198/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x66, secondary_value x7
+  cutoff=exclusive rule=latest_settled rounding=half_even missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_down missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 203/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=py_round missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_up missing_is_pending=yes delivery_date<=as_of=no: cases 25/37, entries 254/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x6, secondary_value x7
+  cutoff=exclusive rule=latest_settled rounding=half_even missing_is_pending=yes delivery_date<=as_of=no: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_down missing_is_pending=yes delivery_date<=as_of=no: cases 32/37, entries 263/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=py_round missing_is_pending=yes delivery_date<=as_of=no: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_up missing_is_pending=yes delivery_date<=as_of=yes: cases 25/37, entries 254/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x6, secondary_value x7
+  cutoff=exclusive rule=latest_settled rounding=half_even missing_is_pending=yes delivery_date<=as_of=yes: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=half_down missing_is_pending=yes delivery_date<=as_of=yes: cases 32/37, entries 263/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=latest_settled rounding=py_round missing_is_pending=yes delivery_date<=as_of=yes: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_up missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 198/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x66, secondary_value x7
+  cutoff=exclusive rule=sum_all rounding=half_even missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_down missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 203/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=py_round missing_is_pending=no delivery_date<=as_of=no: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_up missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 198/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x66, secondary_value x7
+  cutoff=exclusive rule=sum_all rounding=half_even missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_down missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 203/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=py_round missing_is_pending=no delivery_date<=as_of=yes: cases 2/37, entries 204/270; mismatching fields: secondary_meets_limit x6, secondary_status x66, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_up missing_is_pending=yes delivery_date<=as_of=no: cases 25/37, entries 254/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x6, secondary_value x7
+  cutoff=exclusive rule=sum_all rounding=half_even missing_is_pending=yes delivery_date<=as_of=no: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_down missing_is_pending=yes delivery_date<=as_of=no: cases 32/37, entries 263/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=py_round missing_is_pending=yes delivery_date<=as_of=no: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_up missing_is_pending=yes delivery_date<=as_of=yes: cases 25/37, entries 254/270; mismatching fields: primary_value x9, secondary_meets_limit x6, secondary_status x6, secondary_value x7
+  cutoff=exclusive rule=sum_all rounding=half_even missing_is_pending=yes delivery_date<=as_of=yes: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=half_down missing_is_pending=yes delivery_date<=as_of=yes: cases 32/37, entries 263/270; mismatching fields: primary_value x1, secondary_meets_limit x6, secondary_status x6, secondary_value x6
+  cutoff=exclusive rule=sum_all rounding=py_round missing_is_pending=yes delivery_date<=as_of=yes: cases 33/37, entries 264/270; mismatching fields: secondary_meets_limit x6, secondary_status x6, secondary_value x6
+
+4a. INCLUSIVE CUTOFF: PRIMARY FORMULAS
+========================================================================
+  variant: cutoff=inclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=no
+  cost_per_outcome: formula `pooled spend_usd / pooled outcome count, 2 decimals` reproduces 244 of 244 gold entries
+  max_confirmed_outcomes: formula `pooled outcome count` reproduces 10 of 10 gold entries
+  net_value: formula `pooled outcomes * (outcome_value_usd - incentive_cost_usd) - pooled spend` reproduces 16 of 16 gold entries
+
+4b. EXCLUSIVE CUTOFF: PRIMARY FORMULAS
+========================================================================
+  variant: cutoff=exclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=no
+  cost_per_outcome: formula `pooled spend_usd / pooled outcome count, 2 decimals` reproduces 244 of 244 gold entries
+  max_confirmed_outcomes: formula `pooled outcome count` reproduces 10 of 10 gold entries
+  net_value: formula `pooled outcomes * (outcome_value_usd - incentive_cost_usd) - pooled spend` reproduces 16 of 16 gold entries
+
+5. ROUNDING AND LIMIT COMPARISON (best inclusive variant)
+========================================================================
+  entries whose exact value is exactly halfway between two cents: 11
+    entries where each rounding mode reproduces the gold value: half_up 1, half_even 11, half_down 10, py_round 11
+    case_02 ad_02@scope_40 primary: exact 5.125000, half_up 5.13, half_even 5.12, half_down 5.12, py_round 5.12, gold 5.12
+    case_02 ad_04@scope_54 primary: exact 5.125000, half_up 5.13, half_even 5.12, half_down 5.12, py_round 5.12, gold 5.12
+    case_02 ad_01@scope_54 primary: exact 9.875000, half_up 9.88, half_even 9.88, half_down 9.87, py_round 9.88, gold 9.88
+    case_07 ad_29@scope_92 primary: exact 9.125000, half_up 9.13, half_even 9.12, half_down 9.12, py_round 9.12, gold 9.12
+    case_11 ad_48@scope_96 primary: exact 4.625000, half_up 4.63, half_even 4.62, half_down 4.62, py_round 4.62, gold 4.62
+    case_13 ad_56@scope_105 primary: exact 8.125000, half_up 8.13, half_even 8.12, half_down 8.12, py_round 8.12, gold 8.12
+    case_16 ad_69@scope_93 primary: exact 3.625000, half_up 3.63, half_even 3.62, half_down 3.62, py_round 3.62, gold 3.62
+    case_22 ad_99@scope_23 secondary: exact 3.125000, half_up 3.13, half_even 3.12, half_down 3.12, py_round 3.12, gold 3.12
+    case_29 ad_131@scope_47 primary: exact 7.625000, half_up 7.63, half_even 7.62, half_down 7.62, py_round 7.62, gold 7.62
+    case_30 ad_138@scope_27 primary: exact 6.625000, half_up 6.63, half_even 6.62, half_down 6.62, py_round 6.62, gold 6.62
+    case_30 ad_135@scope_71 primary: exact 3.625000, half_up 3.63, half_even 3.62, half_down 3.62, py_round 3.62, gold 3.62
+  entries whose exact pooled secondary equals the limit: 3
+    case_15 ad_65@scope_73: pooled value 5.00 equals limit 5, operator <=; gold meets_limit=True (we compute True)
+    case_21 ad_92@scope_08: pooled value 10.00 equals limit 10, operator <=; gold meets_limit=True (we compute True)
+    case_25 ad_113@scope_94: pooled value 94.00 equals limit 94, operator >=; gold meets_limit=True (we compute True)
+  entries where comparing the rounded value and the exact fraction to the limit disagree: 0
+
+6a. PENDING, settles_on AND window_days (INCLUSIVE cutoff)
+========================================================================
+  delivery-level state of the latest snapshot inside the cutoff:
+        4  latest snapshot pending, settles_on > as_of, window ended
+       59  latest snapshot pending, settles_on > as_of, window ended, settled version published after as_of
+        1  latest snapshot pending, settles_on > as_of, window open, settled version published after as_of
+      206  latest snapshot settled; window ended
+  entry-level: gold secondary status versus snapshot state of its deliveries
+    (any_pending = some delivery's latest snapshot is NULL; any_missing = some
+     delivery has no snapshot inside the cutoff; any_open_window = some delivery
+     with a settled snapshot whose delivery_date + window_days is after as_of)
+    gold=confirmed any_pending=no  any_missing=no  any_open_window=no : 206 entries
+    gold=pending   any_pending=yes any_missing=no  any_open_window=no : 64 entries
+  deliveries whose latest snapshot in the cutoff is pending but a settled version was published after as_of: 60 (entry x delivery)
+  deliveries where a settled snapshot was later replaced by a pending one: 0
+
+6b. PENDING, settles_on AND window_days (EXCLUSIVE cutoff)
+========================================================================
+  delivery-level state of the latest snapshot inside the cutoff:
+        4  latest snapshot pending, settles_on > as_of, window ended
+      200  latest snapshot settled; window ended
+        6  no snapshot inside cutoff (no report at all); window ended
+       59  no snapshot inside cutoff (reports exist only after as_of); window ended
+        1  no snapshot inside cutoff (reports exist only after as_of); window open
+  entry-level: gold secondary status versus snapshot state of its deliveries
+    (any_pending = some delivery's latest snapshot is NULL; any_missing = some
+     delivery has no snapshot inside the cutoff; any_open_window = some delivery
+     with a settled snapshot whose delivery_date + window_days is after as_of)
+    gold=confirmed any_pending=no  any_missing=no  any_open_window=no : 200 entries
+    gold=confirmed any_pending=no  any_missing=yes any_open_window=no : 6 entries
+    gold=pending   any_pending=no  any_missing=yes any_open_window=no : 60 entries
+    gold=pending   any_pending=yes any_missing=no  any_open_window=no : 4 entries
+  deliveries whose latest snapshot in the cutoff is pending but a settled version was published after as_of: 0 (entry x delivery)
+  deliveries where a settled snapshot was later replaced by a pending one: 0
+
+6c. VERSION HISTORY OF EVERY REPORT IN THE WHOLE DATASET
+========================================================================
+  deliveries per (scope_id, ad_id) pair in delivery_report: 1 deliveries x2135 pairs, 2 deliveries x10 pairs
+  outcome_reports: 4402 (delivery, event) reports
+       62  pending>settled
+     4235  settled
+      103  settled>settled (settled values differ)
+        2  settled>settled>settled (settled values differ)
+    sum of every settled count over all reports: 1373149; sum of the latest settled count per report: 1360334 (adding snapshots over-counts by 12815)
+  secondary_reports: 2116 (delivery, metric) reports
+        5  pending
+        1  pending>pending
+       69  pending>settled
+     2035  settled
+        1  settled>pending>settled
+        5  settled>settled (settled values differ)
+    sum of every settled numerator over all reports: 60670; sum of the latest settled numerator per report: 60243 (adding snapshots over-counts by 427)
+
+7. CANDIDATE PAIRS: GOLD VERSUS ALL PAIRS OF THE CASE
+========================================================================
+  every ad-and-scope pair with at least one delivery in a scope whose case_scopes.case_id
+  is the case, grouped by whether the gold lists it (counts are pairs summed over cases):
+     270  IN GOLD     scope eligible=1 ad_source=campaign ad_campaign=same first delivery <= as_of
+     256  NOT IN GOLD scope eligible=0 ad_source=campaign ad_campaign=same first delivery <= as_of
+  gold pairs with no delivery in the case's scopes: 0
+  gold pairs whose scope is not a scope of the case: 0
+  gold pairs whose scope has eligible != 1: 0
+
+8. PER-CASE STATUS
+========================================================================
+  case_01: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_02: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_03: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_04: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_05: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_06: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_07: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_08: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_09: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_10: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_11: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_12: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_13: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_14: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_15: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_16: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_17: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_18: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_19: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_20: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_21: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_22: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_23: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_24: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_25: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_26: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_27: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_28: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_29: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_30: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=DIFF exclusive=DIFF
+  case_31: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_32: inclusive=MATCH exclusive=DIFF | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_33: inclusive=MATCH exclusive=DIFF | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_34: inclusive=MATCH exclusive=DIFF | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_35: inclusive=MATCH exclusive=DIFF | reference rule=latest: inclusive=MATCH exclusive=DIFF
+  case_636: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=MATCH
+  case_637: inclusive=MATCH exclusive=MATCH | reference rule=latest: inclusive=MATCH exclusive=MATCH
+
+9. DETAILS, INCLUSIVE CUTOFF (cutoff=inclusive rule=latest rounding=half_even missing_is_pending=no delivery_date<=as_of=no)
+========================================================================
+  case_01: MATCH (4 entries)
+  case_02: MATCH (10 entries)
+  case_03: MATCH (10 entries)
+  case_04: MATCH (10 entries)
+  case_05: MATCH (10 entries)
+  case_06: MATCH (8 entries)
+  case_07: MATCH (8 entries)
+  case_08: MATCH (10 entries)
+  case_09: MATCH (8 entries)
+  case_10: MATCH (8 entries)
+  case_11: MATCH (8 entries)
+  case_12: MATCH (8 entries)
+  case_13: MATCH (8 entries)
+  case_14: MATCH (10 entries)
+  case_15: MATCH (8 entries)
+  case_16: MATCH (8 entries)
+  case_17: MATCH (8 entries)
+  case_18: MATCH (8 entries)
+  case_19: MATCH (8 entries)
+  case_20: MATCH (10 entries)
+  case_21: MATCH (8 entries)
+  case_22: MATCH (8 entries)
+  case_23: MATCH (10 entries)
+  case_24: MATCH (8 entries)
+  case_25: MATCH (8 entries)
+  case_26: MATCH (8 entries)
+  case_27: MATCH (8 entries)
+  case_28: MATCH (8 entries)
+  case_29: MATCH (8 entries)
+  case_30: MATCH (8 entries)
+  case_31: MATCH (8 entries)
+  case_32: MATCH (2 entries)
+  case_33: MATCH (1 entries)
+  case_34: MATCH (1 entries)
+  case_35: MATCH (2 entries)
+  case_636: MATCH (2 entries)
+  case_637: MATCH (2 entries)
+
+9. DETAILS, EXCLUSIVE CUTOFF (cutoff=exclusive rule=latest rounding=half_even missing_is_pending=yes delivery_date<=as_of=no)
+========================================================================
+  case_01: MATCH (4 entries)
+  case_02: MATCH (10 entries)
+  case_03: MATCH (10 entries)
+  case_04: MATCH (10 entries)
+  case_05: MATCH (10 entries)
+  case_06: MATCH (8 entries)
+  case_07: MATCH (8 entries)
+  case_08: MATCH (10 entries)
+  case_09: MATCH (8 entries)
+  case_10: MATCH (8 entries)
+  case_11: MATCH (8 entries)
+  case_12: MATCH (8 entries)
+  case_13: MATCH (8 entries)
+  case_14: MATCH (10 entries)
+  case_15: MATCH (8 entries)
+  case_16: MATCH (8 entries)
+  case_17: MATCH (8 entries)
+  case_18: MATCH (8 entries)
+  case_19: MATCH (8 entries)
+  case_20: MATCH (10 entries)
+  case_21: MATCH (8 entries)
+  case_22: MATCH (8 entries)
+  case_23: MATCH (10 entries)
+  case_24: MATCH (8 entries)
+  case_25: MATCH (8 entries)
+  case_26: MATCH (8 entries)
+  case_27: MATCH (8 entries)
+  case_28: MATCH (8 entries)
+  case_29: MATCH (8 entries)
+  case_30: MATCH (8 entries)
+  case_31: MATCH (8 entries)
+  case_32: DIFF (2 of 2 entries differ)
+    ad_102 @ scope_123: secondary_value expected 2.0 got null; secondary_status expected confirmed got pending; secondary_meets_limit expected True got null
+      delivery_517 (date 2026-07-02, spend 36.0, window_days=3, outcomes [2026-07-10:18], secondary [2026-07-12:2/100])
+    ad_101 @ scope_123: secondary_value expected 3.0 got null; secondary_status expected confirmed got pending; secondary_meets_limit expected True got null
+      delivery_518 (date 2026-07-02, spend 36.0, window_days=3, outcomes [2026-07-10:12], secondary [2026-07-12:3/100])
+  case_33: DIFF (1 of 1 entries differ)
+    ad_85 @ scope_124: secondary_value expected 4.0 got null; secondary_status expected confirmed got pending; secondary_meets_limit expected True got null
+      delivery_519 (date 2026-11-06, spend 40.0, window_days=4, outcomes [2026-11-16:10], secondary [2026-11-18:2/50])
+  case_34: DIFF (1 of 1 entries differ)
+    ad_13 @ scope_125: secondary_value expected 7.14 got null; secondary_status expected confirmed got pending; secondary_meets_limit expected True got null
+      delivery_520 (date 2026-06-05, spend 54.0, window_days=7, outcomes [2026-06-13:9], secondary [2026-06-15:3/42])
+  case_35: DIFF (2 of 2 entries differ)
+    ad_75 @ scope_126: secondary_value expected 10.0 got null; secondary_status expected confirmed got pending; secondary_meets_limit expected True got null
+      delivery_521 (date 2026-04-05, spend 45.0, window_days=4, outcomes [2026-04-13:15], secondary [2026-04-15:2/20])
+    ad_76 @ scope_126: secondary_value expected 10.0 got null; secondary_status expected confirmed got pending; secondary_meets_limit expected True got null
+      delivery_522 (date 2026-04-05, spend 60.0, window_days=4, outcomes [2026-04-13:12], secondary [2026-04-15:2/20])
+  case_636: MATCH (2 entries)
+  case_637: MATCH (2 entries)
+
+10. DETAILS, INCLUSIVE CUTOFF, REFERENCE (cutoff=inclusive rule=latest rounding=half_up missing_is_pending=no delivery_date<=as_of=no)
+========================================================================
+  case_01: MATCH (4 entries)
+  case_02: DIFF (2 of 10 entries differ)
+    ad_02 @ scope_40: primary_value expected 5.12 got 5.13
+      delivery_17 (date 2026-01-05, spend 82.0, window_days=3, outcomes [2026-01-08:16], secondary [2026-01-17:NULL/17 settles_on=2026-01-18; 2026-01-18:0/17])
+    ad_04 @ scope_54: primary_value expected 5.12 got 5.13
+      delivery_07 (date 2026-01-06, spend 82.0, window_days=3, outcomes [2026-01-09:16], secondary [2026-01-17:NULL/17 settles_on=2026-01-18; 2026-01-18:0/17])
+  case_03: MATCH (10 entries)
+  case_04: MATCH (10 entries)
+  case_05: MATCH (10 entries)
+  case_06: MATCH (8 entries)
+  case_07: DIFF (1 of 8 entries differ)
+    ad_29 @ scope_92: primary_value expected 9.12 got 9.13
+      delivery_103 (date 2026-02-26, spend 73.0, window_days=3, outcomes [2026-03-06:8], secondary [2026-03-10:NULL/9 settles_on=2026-03-11; 2026-03-11:0/9])
+  case_08: MATCH (10 entries)
+  case_09: MATCH (8 entries)
+  case_10: MATCH (8 entries)
+  case_11: DIFF (1 of 8 entries differ)
+    ad_48 @ scope_96: primary_value expected 4.62 got 4.63
+      delivery_178 (date 2026-07-25, spend 74.0, window_days=3, outcomes [2026-07-28:16], secondary [2026-08-02:16/17])
+  case_12: MATCH (8 entries)
+  case_13: DIFF (1 of 8 entries differ)
+    ad_56 @ scope_105: primary_value expected 8.12 got 8.13
+      delivery_203 (date 2026-01-07, spend 65.0, window_days=3, outcomes [2026-01-12:8], secondary [2026-01-19:NULL/9 settles_on=2026-01-20; 2026-01-20:3/9])
+  case_14: MATCH (10 entries)
+  case_15: MATCH (8 entries)
+  case_16: DIFF (1 of 8 entries differ)
+    ad_69 @ scope_93: primary_value expected 3.62 got 3.63
+      delivery_254 (date 2026-12-05, spend 58.0, window_days=3, outcomes [2026-12-10:16], secondary [2026-12-13:1/17])
+  case_17: MATCH (8 entries)
+  case_18: MATCH (8 entries)
+  case_19: MATCH (8 entries)
+  case_20: MATCH (10 entries)
+  case_21: MATCH (8 entries)
+  case_22: DIFF (1 of 8 entries differ)
+    ad_99 @ scope_23: secondary_value expected 3.12 got 3.13
+      delivery_362 (date 2026-10-04, spend 66.0, window_days=7, outcomes [2026-10-08:17], secondary [2026-10-12:1/32])
+  case_23: MATCH (10 entries)
+  case_24: MATCH (8 entries)
+  case_25: MATCH (8 entries)
+  case_26: MATCH (8 entries)
+  case_27: MATCH (8 entries)
+  case_28: MATCH (8 entries)
+  case_29: DIFF (1 of 8 entries differ)
+    ad_131 @ scope_47: primary_value expected 7.62 got 7.63
+      delivery_480 (date 2026-08-27, spend 61.0, window_days=3, outcomes [2026-08-31:8], secondary [2026-09-04:8/9])
+  case_30: DIFF (2 of 8 entries differ)
+    ad_138 @ scope_27: primary_value expected 6.62 got 6.63
+      delivery_488 (date 2026-10-09, spend 53.0, window_days=3, outcomes [2026-10-13:8], secondary [2026-10-17:1/9])
+    ad_135 @ scope_71: primary_value expected 3.62 got 3.63
+      delivery_494 (date 2026-10-09, spend 58.0, window_days=3, outcomes [2026-10-13:16], secondary [2026-10-17:1/17])
+  case_31: MATCH (8 entries)
+  case_32: MATCH (2 entries)
+  case_33: MATCH (1 entries)
+  case_34: MATCH (1 entries)
+  case_35: MATCH (2 entries)
+  case_636: MATCH (2 entries)
+  case_637: MATCH (2 entries)
+
+10. DETAILS, EXCLUSIVE CUTOFF, REFERENCE (cutoff=exclusive rule=latest rounding=half_up missing_is_pending=no delivery_date<=as_of=no)
+========================================================================
+  case_01: DIFF (1 of 4 entries differ)
+    ad_12 @ scope_29: secondary_status expected pending got unavailable
+      delivery_04 (date 2026-05-31, spend 90.0, window_days=7, outcomes [2026-06-03:9], secondary [2026-06-05:NULL/28 settles_on=2026-06-08; 2026-06-08:0/28])
+  case_02: DIFF (2 of 10 entries differ)
+    ad_02 @ scope_40: primary_value expected 5.12 got 5.13; secondary_status expected pending got unavailable
+      delivery_17 (date 2026-01-05, spend 82.0, window_days=3, outcomes [2026-01-08:16], secondary [2026-01-17:NULL/17 settles_on=2026-01-18; 2026-01-18:0/17])
+    ad_04 @ scope_54: primary_value expected 5.12 got 5.13; secondary_status expected pending got unavailable
+      delivery_07 (date 2026-01-06, spend 82.0, window_days=3, outcomes [2026-01-09:16], secondary [2026-01-17:NULL/17 settles_on=2026-01-18; 2026-01-18:0/17])
+  case_03: DIFF (2 of 10 entries differ)
+    ad_11 @ scope_115: secondary_status expected pending got unavailable
+      delivery_27 (date 2026-11-29, spend 64.0, window_days=3, outcomes [2026-12-04:11], secondary [2026-12-11:NULL/12 settles_on=2026-12-12; 2026-12-12:0/12])
+    ad_11 @ scope_76: secondary_status expected pending got unavailable
+      delivery_37 (date 2026-11-30, spend 64.0, window_days=3, outcomes [2026-12-05:13], secondary [2026-12-11:NULL/14 settles_on=2026-12-12; 2026-12-12:0/14])
+  case_04: DIFF (2 of 10 entries differ)
+    ad_15 @ scope_103: secondary_status expected pending got unavailable
+      delivery_57 (date 2026-05-13, spend 78.0, window_days=7, outcomes [2026-05-17:12], secondary [2026-05-26:NULL/30 settles_on=2026-05-27; 2026-05-27:0/30])
+    ad_15 @ scope_69: secondary_status expected pending got unavailable
+      delivery_47 (date 2026-05-14, spend 76.0, window_days=7, outcomes [2026-05-18:13], secondary [2026-05-26:NULL/48 settles_on=2026-05-27; 2026-05-27:0/48])
+  case_05: DIFF (2 of 10 entries differ)
+    ad_22 @ scope_88: secondary_status expected pending got unavailable
+      delivery_67 (date 2026-11-24, spend 72.0, window_days=3, outcomes [2026-11-27:19], secondary [2026-12-07:NULL/20 settles_on=2026-12-08; 2026-12-08:0/20])
+    ad_19 @ scope_117: secondary_status expected pending got unavailable
+      delivery_77 (date 2026-11-26, spend 57.0, window_days=3, outcomes [2026-11-29:19], secondary [2026-12-07:NULL/20 settles_on=2026-12-08; 2026-12-08:0/20])
+  case_06: DIFF (2 of 8 entries differ)
+    ad_24 @ scope_104: secondary_status expected pending got unavailable
+      delivery_95 (date 2026-01-22, spend 71.0, window_days=3, outcomes [2026-01-25:15], secondary [2026-02-04:NULL/16 settles_on=2026-02-05; 2026-02-05:0/16])
+    ad_25 @ scope_02: secondary_status expected pending got unavailable
+      delivery_87 (date 2026-01-24, spend 63.0, window_days=3, outcomes [2026-01-27:14], secondary [2026-02-04:NULL/15 settles_on=2026-02-05; 2026-02-05:0/15])
+  case_07: DIFF (2 of 8 entries differ)
+    ad_29 @ scope_92: primary_value expected 9.12 got 9.13; secondary_status expected pending got unavailable
+      delivery_103 (date 2026-02-26, spend 73.0, window_days=3, outcomes [2026-03-06:8], secondary [2026-03-10:NULL/9 settles_on=2026-03-11; 2026-03-11:0/9])
+    ad_31 @ scope_48: secondary_status expected pending got unavailable
+      delivery_111 (date 2026-02-26, spend 70.0, window_days=3, outcomes [2026-03-06:10], secondary [2026-03-10:NULL/11 settles_on=2026-03-11; 2026-03-11:0/11])
+  case_08: DIFF (2 of 10 entries differ)
+    ad_32 @ scope_119: secondary_status expected pending got unavailable
+      delivery_119 (date 2026-04-24, spend 77.0, window_days=7, outcomes [2026-05-01:12], secondary [2026-05-07:NULL/13 settles_on=2026-05-08; 2026-05-08:0/13])
+    ad_34 @ scope_24: secondary_status expected pending got unavailable
+      delivery_129 (date 2026-04-25, spend 64.0, window_days=7, outcomes [2026-05-02:12], secondary [2026-05-07:NULL/13 settles_on=2026-05-08; 2026-05-08:0/13])
+  case_09: DIFF (2 of 8 entries differ)
+    ad_39 @ scope_118: secondary_status expected pending got unavailable
+      delivery_139 (date 2026-10-27, spend 59.0, window_days=3, outcomes [2026-10-30:15], secondary [2026-11-07:NULL/16 settles_on=2026-11-08; 2026-11-08:0/16])
+    ad_39 @ scope_90: secondary_status expected pending got unavailable
+      delivery_147 (date 2026-10-27, spend 64.0, window_days=3, outcomes [2026-10-30:15], secondary [2026-11-07:NULL/16 settles_on=2026-11-08; 2026-11-08:0/16])
+  case_10: DIFF (2 of 8 entries differ)
+    ad_45 @ scope_36: secondary_status expected pending got unavailable
+      delivery_163 (date 2026-03-08, spend 77.0, window_days=7, outcomes [2026-03-16:9], secondary [2026-03-21:NULL/10 settles_on=2026-03-22; 2026-03-22:0/10])
+    ad_43 @ scope_42: secondary_status expected pending got unavailable
+      delivery_155 (date 2026-03-09, spend 66.0, window_days=7, outcomes [2026-03-17:9], secondary [2026-03-21:NULL/10 settles_on=2026-03-22; 2026-03-22:0/10])
+  case_11: DIFF (3 of 8 entries differ)
+    ad_48 @ scope_96: primary_value expected 4.62 got 4.63
+      delivery_178 (date 2026-07-25, spend 74.0, window_days=3, outcomes [2026-07-28:16], secondary [2026-08-02:16/17])
+    ad_46 @ scope_17: secondary_status expected pending got unavailable
+      delivery_171 (date 2026-07-26, spend 56.0, window_days=3, outcomes [2026-07-29:13], secondary [2026-08-07:NULL/14 settles_on=2026-08-08; 2026-08-08:14/14])
+    ad_46 @ scope_96: secondary_status expected pending got unavailable
+      delivery_179 (date 2026-07-27, spend 61.0, window_days=3, outcomes [2026-07-30:14], secondary [2026-08-07:NULL/15 settles_on=2026-08-08; 2026-08-08:15/15])
+  case_12: DIFF (2 of 8 entries differ)
+    ad_52 @ scope_101: secondary_status expected pending got unavailable
+      delivery_195 (date 2026-12-04, spend 72.0, window_days=3, outcomes [2026-12-11:13], secondary [2026-12-16:NULL/14 settles_on=2026-12-17; 2026-12-17:0/14])
+    ad_52 @ scope_46: secondary_status expected pending got unavailable
+      delivery_187 (date 2026-12-05, spend 80.0, window_days=3, outcomes [2026-12-12:12], secondary [2026-12-16:NULL/13 settles_on=2026-12-17; 2026-12-17:0/13])
+  case_13: DIFF (1 of 8 entries differ)
+    ad_56 @ scope_105: primary_value expected 8.12 got 8.13; secondary_status expected pending got unavailable
+      delivery_203 (date 2026-01-07, spend 65.0, window_days=3, outcomes [2026-01-12:8], secondary [2026-01-19:NULL/9 settles_on=2026-01-20; 2026-01-20:3/9])
+  case_14: DIFF (2 of 10 entries differ)
+    ad_59 @ scope_14: secondary_status expected pending got unavailable
+      delivery_219 (date 2026-03-20, spend 51.0, window_days=3, outcomes [2026-03-23:12], secondary [2026-04-01:NULL/13 settles_on=2026-04-02; 2026-04-02:13/13])
+    ad_62 @ scope_57: secondary_status expected pending got unavailable
+      delivery_229 (date 2026-03-20, spend 79.0, window_days=3, outcomes [2026-03-23:14], secondary [2026-04-01:NULL/15 settles_on=2026-04-02; 2026-04-02:15/15])
+  case_15: DIFF (2 of 8 entries differ)
+    ad_65 @ scope_99: secondary_status expected pending got unavailable
+      delivery_247 (date 2026-09-07, spend 64.0, window_days=3, outcomes [2026-09-10:16], secondary [2026-09-20:NULL/17 settles_on=2026-09-21; 2026-09-21:0/17])
+    ad_66 @ scope_73: secondary_status expected pending got unavailable
+      delivery_239 (date 2026-09-09, spend 80.0, window_days=3, outcomes [2026-09-12:16], secondary [2026-09-20:NULL/17 settles_on=2026-09-21; 2026-09-21:0/17])
+  case_16: DIFF (3 of 8 entries differ)
+    ad_67 @ scope_93: secondary_status expected pending got unavailable
+      delivery_255 (date 2026-12-04, spend 52.0, window_days=3, outcomes [2026-12-09:13], secondary [2026-12-17:NULL/14 settles_on=2026-12-18; 2026-12-18:0/14])
+    ad_69 @ scope_121: secondary_status expected pending got unavailable
+      delivery_263 (date 2026-12-04, spend 61.0, window_days=3, outcomes [2026-12-09:14], secondary [2026-12-17:NULL/15 settles_on=2026-12-18; 2026-12-18:0/15])
+    ad_69 @ scope_93: primary_value expected 3.62 got 3.63
+      delivery_254 (date 2026-12-05, spend 58.0, window_days=3, outcomes [2026-12-10:16], secondary [2026-12-13:1/17])
+  case_17: DIFF (2 of 8 entries differ)
+    ad_71 @ scope_114: secondary_status expected pending got unavailable
+      delivery_271 (date 2026-04-27, spend 62.0, window_days=3, outcomes [2026-04-30:17], secondary [2026-05-10:NULL/18 settles_on=2026-05-11; 2026-05-11:0/18])
+    ad_74 @ scope_63: secondary_status expected pending got unavailable
+      delivery_279 (date 2026-04-28, spend 63.0, window_days=3, outcomes [2026-05-01:16], secondary [2026-05-10:NULL/17 settles_on=2026-05-11; 2026-05-11:0/17])
+  case_18: DIFF (2 of 8 entries differ)
+    ad_76 @ scope_122: secondary_status expected pending got unavailable
+      delivery_287 (date 2026-04-02, spend 67.0, window_days=3, outcomes [2026-04-08:10], secondary [2026-04-13:NULL/11 settles_on=2026-04-14; 2026-04-14:0/11])
+    ad_75 @ scope_12: secondary_status expected pending got unavailable
+      delivery_295 (date 2026-04-02, spend 78.0, window_days=3, outcomes [2026-04-08:10], secondary [2026-04-13:NULL/11 settles_on=2026-04-14; 2026-04-14:0/11])
+  case_19: DIFF (2 of 8 entries differ)
+    ad_84 @ scope_28: secondary_status expected pending got unavailable
+      delivery_311 (date 2026-06-25, spend 56.0, window_days=3, outcomes [2026-06-29:16], secondary [2026-07-07:NULL/17 settles_on=2026-07-08; 2026-07-08:0/17])
+    ad_84 @ scope_74: secondary_status expected pending got unavailable
+      delivery_303 (date 2026-06-26, spend 54.0, window_days=3, outcomes [2026-06-30:17], secondary [2026-07-07:NULL/18 settles_on=2026-07-08; 2026-07-08:0/18])
+  case_20: DIFF (2 of 10 entries differ)
+    ad_85 @ scope_34: secondary_status expected pending got unavailable
+      delivery_319 (date 2026-11-15, spend 61.0, window_days=3, outcomes [2026-11-20:17], secondary [2026-11-27:NULL/18 settles_on=2026-11-28; 2026-11-28:0/18])
+    ad_85 @ scope_09: secondary_status expected pending got unavailable
+      delivery_329 (date 2026-11-16, spend 72.0, window_days=3, outcomes [2026-11-21:16], secondary [2026-11-27:NULL/17 settles_on=2026-11-28; 2026-11-28:0/17])
+  case_21: DIFF (2 of 8 entries differ)
+    ad_93 @ scope_68: secondary_status expected pending got unavailable
+      delivery_339 (date 2026-09-18, spend 63.0, window_days=7, outcomes [2026-09-26:14], secondary [2026-09-30:NULL/15 settles_on=2026-10-01; 2026-10-01:0/15])
+    ad_96 @ scope_08: secondary_status expected pending got unavailable
+      delivery_347 (date 2026-09-18, spend 77.0, window_days=7, outcomes [2026-09-26:13], secondary [2026-09-30:NULL/14 settles_on=2026-10-01; 2026-10-01:0/14])
+  case_22: DIFF (3 of 8 entries differ)
+    ad_97 @ scope_109: secondary_status expected pending got unavailable
+      delivery_355 (date 2026-10-03, spend 68.0, window_days=7, outcomes [2026-10-07:15], secondary [2026-10-16:NULL/48 settles_on=2026-10-17; 2026-10-17:0/48])
+    ad_99 @ scope_23: secondary_value expected 3.12 got 3.13
+      delivery_362 (date 2026-10-04, spend 66.0, window_days=7, outcomes [2026-10-08:17], secondary [2026-10-12:1/32])
+    ad_97 @ scope_23: secondary_status expected pending got unavailable
+      delivery_363 (date 2026-10-04, spend 65.0, window_days=7, outcomes [2026-10-08:15], secondary [2026-10-16:NULL/47 settles_on=2026-10-17; 2026-10-17:0/47])
+  case_23: DIFF (2 of 10 entries differ)
+    ad_104 @ scope_59: secondary_status expected pending got unavailable
+      delivery_381 (date 2026-07-06, spend 63.0, window_days=3, outcomes [2026-07-09:17], secondary [2026-07-19:NULL/18 settles_on=2026-07-20; 2026-07-20:0/18])
+    ad_106 @ scope_79: secondary_status expected pending got unavailable
+      delivery_371 (date 2026-07-08, spend 51.0, window_days=3, outcomes [2026-07-11:19], secondary [2026-07-19:NULL/20 settles_on=2026-07-20; 2026-07-20:0/20])
+  case_24: DIFF (2 of 8 entries differ)
+    ad_112 @ scope_38: secondary_status expected pending got unavailable
+      delivery_391 (date 2026-09-25, spend 82.0, window_days=3, outcomes [2026-09-28:13], secondary [2026-10-08:NULL/14 settles_on=2026-10-09; 2026-10-09:0/14])
+    ad_107 @ scope_66: secondary_status expected pending got unavailable
+      delivery_399 (date 2026-09-26, spend 71.0, window_days=3, outcomes [2026-09-29:14], secondary [2026-10-08:NULL/15 settles_on=2026-10-09; 2026-10-09:0/15])
+  case_25: DIFF (2 of 8 entries differ)
+    ad_116 @ scope_53: secondary_status expected pending got unavailable
+      delivery_407 (date 2026-02-02, spend 54.0, window_days=3, outcomes [2026-02-06:13], secondary [2026-02-15:NULL/14 settles_on=2026-02-16; 2026-02-16:14/14])
+    ad_114 @ scope_94: secondary_status expected pending got unavailable
+      delivery_415 (date 2026-02-03, spend 57.0, window_days=3, outcomes [2026-02-07:13], secondary [2026-02-15:NULL/14 settles_on=2026-02-16; 2026-02-16:14/14])
+  case_26: DIFF (2 of 8 entries differ)
+    ad_117 @ scope_113: secondary_status expected pending got unavailable
+      delivery_423 (date 2026-07-10, spend 82.0, window_days=7, outcomes [2026-07-17:14], secondary [2026-07-23:NULL/15 settles_on=2026-07-24; 2026-07-24:0/15])
+    ad_118 @ scope_70: secondary_status expected pending got unavailable
+      delivery_431 (date 2026-07-11, spend 60.0, window_days=7, outcomes [2026-07-18:14], secondary [2026-07-23:NULL/15 settles_on=2026-07-24; 2026-07-24:0/15])
+  case_27: DIFF (2 of 8 entries differ)
+    ad_123 @ scope_26: secondary_status expected pending got unavailable
+      delivery_439 (date 2026-06-14, spend 70.0, window_days=3, outcomes [2026-06-22:12], secondary [2026-06-27:NULL/13 settles_on=2026-06-28; 2026-06-28:0/13])
+    ad_125 @ scope_07: secondary_status expected pending got unavailable
+      delivery_447 (date 2026-06-14, spend 78.0, window_days=3, outcomes [2026-06-22:11], secondary [2026-06-27:NULL/12 settles_on=2026-06-28; 2026-06-28:0/12])
+  case_28: DIFF (2 of 8 entries differ)
+    ad_130 @ scope_81: secondary_status expected pending got unavailable
+      delivery_455 (date 2026-05-07, spend 51.0, window_days=3, outcomes [2026-05-12:17], secondary [2026-05-18:NULL/18 settles_on=2026-05-19; 2026-05-19:0/18])
+    ad_130 @ scope_22: secondary_status expected pending got unavailable
+      delivery_463 (date 2026-05-07, spend 67.0, window_days=3, outcomes [2026-05-12:15], secondary [2026-05-18:NULL/16 settles_on=2026-05-19; 2026-05-19:0/16])
+  case_29: DIFF (3 of 8 entries differ)
+    ad_131 @ scope_55: secondary_status expected pending got unavailable
+      delivery_471 (date 2026-08-26, spend 52.0, window_days=3, outcomes [2026-08-30:10], secondary [2026-09-08:NULL/11 settles_on=2026-09-09; 2026-09-09:11/11])
+    ad_133 @ scope_47: secondary_status expected pending got unavailable
+      delivery_479 (date 2026-08-26, spend 56.0, window_days=3, outcomes [2026-08-30:11], secondary [2026-09-08:NULL/12 settles_on=2026-09-09; 2026-09-09:12/12])
+    ad_131 @ scope_47: primary_value expected 7.62 got 7.63
+      delivery_480 (date 2026-08-27, spend 61.0, window_days=3, outcomes [2026-08-31:8], secondary [2026-09-04:8/9])
+  case_30: DIFF (4 of 8 entries differ)
+    ad_136 @ scope_27: secondary_status expected pending got unavailable
+      delivery_487 (date 2026-10-08, spend 79.0, window_days=3, outcomes [2026-10-12:11], secondary [2026-10-21:NULL/12 settles_on=2026-10-22; 2026-10-22:0/12])
+    ad_138 @ scope_27: primary_value expected 6.62 got 6.63
+      delivery_488 (date 2026-10-09, spend 53.0, window_days=3, outcomes [2026-10-13:8], secondary [2026-10-17:1/9])
+    ad_135 @ scope_71: primary_value expected 3.62 got 3.63
+      delivery_494 (date 2026-10-09, spend 58.0, window_days=3, outcomes [2026-10-13:16], secondary [2026-10-17:1/17])
+    ... and 1 more differing entries
+  case_31: DIFF (2 of 8 entries differ)
+    ad_142 @ scope_82: secondary_status expected pending got unavailable
+      delivery_503 (date 2026-11-13, spend 52.0, window_days=3, outcomes [2026-11-17:12], secondary [2026-11-26:NULL/13 settles_on=2026-11-27; 2026-11-27:0/13])
+    ad_140 @ scope_61: secondary_status expected pending got unavailable
+      delivery_511 (date 2026-11-14, spend 69.0, window_days=3, outcomes [2026-11-18:13], secondary [2026-11-26:NULL/14 settles_on=2026-11-27; 2026-11-27:0/14])
+  case_32: DIFF (2 of 2 entries differ)
+    ad_102 @ scope_123: secondary_value expected 2.0 got null; secondary_status expected confirmed got unavailable; secondary_meets_limit expected True got null
+      delivery_517 (date 2026-07-02, spend 36.0, window_days=3, outcomes [2026-07-10:18], secondary [2026-07-12:2/100])
+    ad_101 @ scope_123: secondary_value expected 3.0 got null; secondary_status expected confirmed got unavailable; secondary_meets_limit expected True got null
+      delivery_518 (date 2026-07-02, spend 36.0, window_days=3, outcomes [2026-07-10:12], secondary [2026-07-12:3/100])
+  case_33: DIFF (1 of 1 entries differ)
+    ad_85 @ scope_124: secondary_value expected 4.0 got null; secondary_status expected confirmed got unavailable; secondary_meets_limit expected True got null
+      delivery_519 (date 2026-11-06, spend 40.0, window_days=4, outcomes [2026-11-16:10], secondary [2026-11-18:2/50])
+  case_34: DIFF (1 of 1 entries differ)
+    ad_13 @ scope_125: secondary_value expected 7.14 got null; secondary_status expected confirmed got unavailable; secondary_meets_limit expected True got null
+      delivery_520 (date 2026-06-05, spend 54.0, window_days=7, outcomes [2026-06-13:9], secondary [2026-06-15:3/42])
+  case_35: DIFF (2 of 2 entries differ)
+    ad_75 @ scope_126: secondary_value expected 10.0 got null; secondary_status expected confirmed got unavailable; secondary_meets_limit expected True got null
+      delivery_521 (date 2026-04-05, spend 45.0, window_days=4, outcomes [2026-04-13:15], secondary [2026-04-15:2/20])
+    ad_76 @ scope_126: secondary_value expected 10.0 got null; secondary_status expected confirmed got unavailable; secondary_meets_limit expected True got null
+      delivery_522 (date 2026-04-05, spend 60.0, window_days=4, outcomes [2026-04-13:12], secondary [2026-04-15:2/20])
+  case_636: MATCH (2 entries)
+  case_637: MATCH (2 entries)
